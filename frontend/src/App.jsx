@@ -18,6 +18,7 @@ import Progress from "./pages/Progress.jsx";
 import Review from "./pages/Review.jsx";
 import Topic from "./pages/Topic.jsx";
 import { GameBadge, GameProvider, useGame } from "./study/game.jsx";
+import { StudyTipToast } from "./study/tips.jsx";
 import { TimerProvider, TimerWidget } from "./study/timer.jsx";
 import { useTrack } from "./track.jsx";
 import Loading from "./components/Loading.jsx";
@@ -182,6 +183,7 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
+      <StudyTipToast />
     </div>
     </StudyProviders>
     </GameProvider>

@@ -1,9 +1,11 @@
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { ArrowRight, TrendingDown, TrendingUp } from "lucide-react";
 import { api } from "../api.js";
 import Squares, { SquaresLegend, topicSquare } from "../components/Squares.jsx";
 import { useAsync } from "../hooks.js";
+import { StudyTipCard, triggerStudyTip } from "../study/tips.jsx";
 import { useTrack } from "../track.jsx";
 import { formatDate, percent } from "../util.js";
 import Loading from "../components/Loading.jsx";
@@ -49,6 +51,14 @@ export default function Dashboard() {
   const { track, setTrack } = useTrack();
   const progress = useAsync(() => api.progress(track), [track]);
   const stats = useAsync(() => api.stats(), []);
+
+  useEffect(() => {
+    const pData = progress.data;
+    const sData = stats.data;
+    if (sData && pData && sData.streak === 0 && pData.overall_percent > 0) {
+      triggerStudyTip("comeback");
+    }
+  }, [progress.data, stats.data]);
 
   if (progress.loading && !progress.data) return <Loading text="Cargando tu progreso…" />;
   if (progress.error)
@@ -106,6 +116,8 @@ export default function Dashboard() {
           </div>
         )}
       </section>
+
+      <StudyTipCard />
 
       <section className="module">
         <div className="module-head">

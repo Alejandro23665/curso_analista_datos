@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import { api } from "../api.js";
 import { beep } from "./alerts.js";
+import { triggerStudyTip } from "./tips.jsx";
 
 // Motivación: XP, nivel, racha y logros. Celebra cada avance: sonido y +XP al acertar, golpes de suerte (XP doble),
 // aciertos seguidos, racha, y una celebración a pantalla completa al completar un tema, subir de nivel o cumplir la meta.
@@ -71,6 +72,7 @@ export function GameProvider({ children }) {
   const [toasts, setToasts] = useState([]);
   const [big, setBig] = useState(null);
   const combo = useRef(0);
+  const fails = useRef(0);
   const previous = useRef(null);
   const queue = useRef([]);
 
@@ -155,6 +157,7 @@ export function GameProvider({ children }) {
       if (!result) return;
       if (result.correct) {
         combo.current += 1;
+        fails.current = 0;
         play(result.lucky ? "lucky" : "win");
         if (result.lucky) {
           push({ kind: "lucky", title: "¡Golpe de suerte! +" + result.xp_gained + " XP", text: "XP doble en este ejercicio.", icon: "Clover", long: true });
@@ -166,10 +169,16 @@ export function GameProvider({ children }) {
         }
       } else {
         combo.current = 0;
+        fails.current += 1;
+        if (fails.current >= 3) {
+          fails.current = 0;
+          triggerStudyTip("stuck");
+        }
         if (result.xp_gained > 0) push({ kind: "xp", title: "+" + result.xp_gained + " XP", text: "Por intentarlo en el repaso.", icon: "Zap" });
       }
       if (extra.topicCompleted) {
         celebrate({ icon: "BookCheck", title: "¡Tema completado!", text: extra.topicTitle || "Teoría y ejercicios, todo hecho." });
+        triggerStudyTip("topic_done");
       }
       refresh();
     },

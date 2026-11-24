@@ -849,3 +849,47 @@ html { scroll-behavior: smooth; }
 .loader.inline .loader-chart { width: 30px; height: 19px; padding: 2px; border-width: 1px; border-radius: 3px; box-shadow: none; background-size: 5px 5px; }
 .loader.inline .loader-chart polyline { stroke-width: 5; }
 .loader.inline .loader-chart circle { stroke-width: 0; }
+
+/* ---------------------------------------------------------------- consejos de estudio */
+.tip-card {
+  margin-bottom: var(--s5);
+  padding: var(--s3) var(--s4);
+  background: var(--hl-wash);
+  border: 1px solid var(--hl-wash-rule);
+  border-left: 3px solid var(--ink);
+  border-radius: var(--radius);
+}
+.tip-head {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s2); flex-wrap: wrap;
+  margin-bottom: var(--s2);
+}
+.tip-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 0.78rem; font-weight: 600; letter-spacing: 0.01em; color: var(--ink);
+}
+.tip-actions { display: inline-flex; align-items: center; gap: var(--s1); }
+.tip-text { margin: 0; font-size: 0.94rem; line-height: 1.5; color: var(--ink); max-width: 78ch; }
+
+.tip-toast {
+  position: fixed; right: var(--s4); bottom: var(--s4); z-index: 850;
+  width: min(360px, calc(100vw - 2 * var(--s4)));
+  padding: var(--s3) var(--s4);
+  background: var(--hl-wash); color: var(--ink);
+  border: 1.5px solid var(--ink); border-radius: var(--radius);
+  box-shadow: 4px 4px 0 var(--ink);
+  animation: tip-in .25s ease-out;
+}
+@keyframes tip-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.tip-toast-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); margin-bottom: var(--s1); }
+.tip-toast p { margin: 0; font-size: 0.88rem; line-height: 1.45; }
+.tip-close {
+  display: grid; place-items: center; width: 24px; height: 24px; padding: 0;
+  background: transparent; border: 0; color: var(--ink-soft); cursor: pointer; border-radius: 4px;
+}
+.tip-close:hover { background: rgba(21, 32, 58, 0.08); color: var(--ink); }
+.tip-toast-foot { margin-top: var(--s2); display: flex; justify-content: flex-end; }
+.tip-mute-link {
+  background: transparent; border: 0; padding: 0; font-size: 0.76rem; color: var(--ink-soft);
+  text-decoration: underline; cursor: pointer;
+}
+.tip-mute-link:hover { color: var(--ink); }

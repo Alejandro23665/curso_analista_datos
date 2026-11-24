@@ -33,12 +33,13 @@ const DEFAULT = {
 
 const BREAK_TIPS = [
   "Levántate y camina un poco, aunque sea por la casa.",
-  "Bebe un vaso de agua.",
-  "Mira algo lejano por la ventana durante un minuto: tus ojos lo agradecen.",
-  "Estira el cuello, los hombros y la espalda.",
-  "Respira hondo: cuatro segundos dentro, cuatro fuera, cinco veces.",
-  "No mires el móvil: el descanso también es para la cabeza.",
   "Repasa mentalmente, sin mirar, la idea más importante del último bloque.",
+  "Bebe un vaso de agua y descansa la vista mirando algo lejano por la ventana.",
+  "No mires el móvil: el cerebro consolida lo aprendido mientras descansa de estímulos.",
+  "Estira el cuello, los hombros y la espalda durante un minuto.",
+  "Piensa en una sola frase que resumiría lo que acabas de estudiar para anotarla al volver.",
+  "Respira hondo: cuatro segundos dentro, cuatro fuera, cinco veces.",
+  "Si te atascó un ejercicio, al volver prueba a trazar el caso más pequeño a mano antes de tocar el teclado.",
 ];
 
 function todayKey() {
