@@ -137,77 +137,13 @@ La búsqueda es una maratón, no un sprint. Un plan semanal que puedes mantener 
 
 ---
 
-## 5. Las etapas de la entrevista
+## 5. Cuando consigues la entrevista
 
-1. **Llamada con reclutamiento** (15-30 min): motivación, disponibilidad, expectativas salariales, inglés. Prepara un resumen de 60
-   segundos de quién eres y qué construyes, y una cifra salarial investigada.
-2. **Prueba técnica**: puede ser *live coding* (algoritmos o un problema práctico), una prueba para casa (*take-home*), una revisión de
-   código o, cada vez más, **una tarea con un agente de IA**.
-3. **Entrevista técnica en profundidad**: hablar de tus proyectos, diseño de sistemas sencillo, preguntas conceptuales.
-4. **Entrevista de cultura o comportamiento**: trabajo en equipo, conflictos, cómo aprendes (capítulo de entrevistas).
-5. **Oferta**.
-
-### Entrevistas con agentes de IA
-
-Muchas empresas ya permiten (o exigen) usar asistentes de código en la entrevista, porque así se trabaja. Lo que evalúan **no** es si el
-agente genera código, sino **tu criterio**:
-
-- **Entender antes de pedir**: reformula el problema y los casos borde antes de escribir el prompt.
-- **Leer el resultado**: recorre el código generado explicando en voz alta qué hace. Si no entiendes una parte, dilo y averígualo.
-- **Verificar**: pide o escribe pruebas para los casos borde (lista vacía, valores nulos, duplicados), ejecútalas.
-- **Corregir**: el agente a menudo produce algo que "parece funcionar". Encontrar lo que está mal es lo que demuestra nivel.
-- **Explicar las decisiones**: por qué aceptaste o rechazaste una sugerencia.
-
-Aceptar sin leer lo que genera el agente es la forma más rápida de suspender. Y si en tu trabajo un cambio generado por un agente rompe
-producción, lo profesional es lo mismo que con cualquier otro cambio: primero **restaurar el servicio** (revertir el cambio), después
-reproducir el fallo con una prueba, corregir y explicar qué falló en el proceso de revisión.
+Este tema se centra en **conseguir entrevistas** (embudo, perfiles, portafolio y mensajes directos). Una vez que te responden, todo el proceso de entrevista —etapas, pruebas técnicas, entrevistas con agentes de IA, preguntas frecuentes y cómo defender tus proyectos— está reunido en [Entrevistas técnicas y casos de negocio](/tema/empleo-entrevistas).
 
 ---
 
-## 6. Preguntas de entrevista de IA aplicada
-
-Preguntas que salen a menudo, con lo que debería contener una buena respuesta. No las memorices: entiéndelas, porque te pedirán ejemplos
-de tus proyectos.
-
-**"Explícame cómo funciona un LLM a alguien no técnico."**
-Predice el siguiente fragmento de texto a partir de lo anterior, entrenado con muchísimo texto; no consulta una base de datos de hechos,
-por eso puede equivocarse con seguridad.
-
-**"¿Qué es RAG y cuándo lo usarías?"**
-Recuperar fragmentos relevantes de los documentos propios y dárselos al modelo con la pregunta. Para conocimiento privado o que cambia;
-frente al fine-tuning, que sirve más para el comportamiento o el estilo.
-
-**"¿Cómo reducirías las alucinaciones de un asistente de soporte?"**
-Una respuesta completa combina varias medidas: RAG con los documentos de la empresa y **citas**; instrucciones explícitas para responder
-"no lo sé" cuando la información no está; limitar el asistente a su dominio; y, sobre todo, **un conjunto de evaluación** para medir si
-cada cambio mejora o empeora. Respuestas como "usar el modelo más grande" o "pedirle que no invente" son incompletas: pueden ayudar, pero
-no se pueden comprobar sin medir.
-
-**"¿Cómo evaluarías un sistema con LLM?"**
-Un conjunto de casos realistas con la respuesta esperada; métricas automáticas donde se pueda (recuperación, formato, exactitud) y
-revisión humana o un LLM como juez para la calidad; medir antes y después de cada cambio.
-
-**"¿Cómo controlas el costo?"**
-Tokens de entrada y salida; elegir el modelo adecuado por tarea; caché de prompts; limitar la longitud del historial y de la respuesta;
-medir el costo por conversación.
-
-**"¿Qué riesgos de seguridad tiene una app con LLM?"**
-Inyección de instrucciones (directa e indirecta), filtración de datos, claves expuestas, acciones peligrosas de agentes; defensas por
-capas: permisos mínimos, confirmación humana para acciones sensibles, tratar el contenido externo como datos.
-
-**"Háblame de un proyecto del que estés orgulloso."**
-Usa una estructura: el problema, tu solución, **una decisión difícil** y por qué la tomaste, el resultado medido y qué harías distinto.
-Es la pregunta más importante para un junior: prepara bien la respuesta sobre tu demo.
-
-### Preguntas de backend que también salen
-
-Diferencia entre `GET` y `POST`; códigos de estado (200, 201, 400, 401, 403, 404, 500); qué es un índice en una base de datos;
-`INNER JOIN` vs `LEFT JOIN`; cómo guardar contraseñas; qué es la inyección SQL; qué hace Docker; cómo escribirías pruebas para una
-función. Todas están en los capítulos de esta ruta.
-
----
-
-## 7. Errores frecuentes en la búsqueda
+## 6. Errores frecuentes en la búsqueda
 
 | Error | Alternativa |
 |---|---|

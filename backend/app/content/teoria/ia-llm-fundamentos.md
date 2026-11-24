@@ -107,21 +107,7 @@ Si reservas 4 000 tokens para la respuesta y la ventana es de 200 000, la entrad
 
 ## 3. Embeddings: el significado como números
 
-Una red neuronal solo trabaja con números. El primer paso de un LLM es convertir cada token en un **vector**: una lista de cientos o miles
-de números. A ese vector se le llama **embedding**.
-
-Lo interesante es que, durante el entrenamiento, el modelo aprende vectores donde **los significados parecidos quedan cerca**. En un
-espacio así, "perro" queda cerca de "gato", "rey" cerca de "reina", y "factura" cerca de "recibo".
-
-```
-"perro"    → [0.21, -0.43, 0.88, ...]
-"gato"     → [0.19, -0.40, 0.85, ...]      ← muy parecido a "perro"
-"factura"  → [-0.65, 0.12, -0.07, ...]     ← muy distinto
-```
-
-Existen además modelos específicos que producen **un embedding para una frase o un documento completo**. Esos son la base de la búsqueda
-semántica y del RAG (el siguiente tema): para encontrar los documentos que responden a una pregunta, se buscan los vectores más cercanos
-al vector de la pregunta.
+Una red neuronal solo trabaja con números, así que el primer paso de un LLM es convertir cada token en un vector llamado **embedding**, donde los significados parecidos quedan cerca en el espacio vectorial. Los modelos de embeddings para frases y documentos completos —junto con la **similitud coseno** y su uso en búsqueda semántica— se ven en profundidad en [IA generativa aplicada: LLMs, embeddings y RAG](/tema/ia-llm-rag).
 
 ---
 

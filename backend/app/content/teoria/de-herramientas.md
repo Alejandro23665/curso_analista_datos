@@ -1,4 +1,4 @@
-# Linux, Git y Docker
+# Terminal, Git y variables de entorno
 
 Saber programar no basta para trabajar en un equipo ni para entregar un proyecto a un cliente. Hay tres herramientas que se dan por
 supuestas en cualquier oferta de empleo y en cualquier proyecto freelance:
@@ -337,165 +337,9 @@ de ejemplo, para que cualquiera sepa qué tiene que configurar.
 
 ---
 
-## 7. Docker: los conceptos
+## 7. ¿Y Docker y los contenedores?
 
-### El problema que resuelve
-
-"En mi máquina funciona". Tu aplicación depende de una versión concreta de Python, de unas librerías, de PostgreSQL, de variables de
-entorno... Cuando otra persona (o el servidor) intenta ejecutarla, algo de eso es distinto y falla. Docker **empaqueta la aplicación con
-todo lo que necesita** para que funcione igual en cualquier sitio.
-
-### Las piezas
-
-- **Imagen:** una plantilla de solo lectura con un sistema mínimo, tu código y sus dependencias. Se construye a partir de un
-  **Dockerfile**.
-- **Contenedor:** una imagen **en ejecución**. De una misma imagen puedes arrancar muchos contenedores. Si la imagen es la clase, el
-  contenedor es el objeto.
-- **Registro:** un almacén de imágenes. **Docker Hub** tiene imágenes oficiales listas para usar: `python`, `postgres`, `nginx`...
-- **Volumen:** un espacio de almacenamiento que vive **fuera** del contenedor, para los datos que deben sobrevivir.
-
-Un contenedor no es una máquina virtual completa: comparte el núcleo del sistema operativo del ordenador, por eso arranca en segundos y
-pesa mucho menos.
-
----
-
-## 8. El Dockerfile, línea a línea
-
-```dockerfile
-FROM python:3.12-slim
-
-WORKDIR /app
-
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-
-COPY . .
-
-EXPOSE 8000
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
-```
-
-| Instrucción | Qué hace |
-|---|---|
-| `FROM python:3.12-slim` | Parte de la imagen oficial de Python 3.12 en su versión ligera (`slim`) |
-| `WORKDIR /app` | Crea la carpeta `/app` dentro de la imagen y trabaja desde ahí |
-| `COPY requirements.txt .` | Copia el archivo de dependencias desde tu ordenador a la imagen |
-| `RUN pip install ...` | Ejecuta un comando **al construir** la imagen (instalar las dependencias) |
-| `COPY . .` | Copia el resto del código |
-| `EXPOSE 8000` | Documenta en qué puerto escucha la aplicación |
-| `CMD [...]` | El comando que se ejecuta **al arrancar** el contenedor |
-
-### Por qué se copia primero `requirements.txt`
-
-Docker construye la imagen por **capas**, una por instrucción, y guarda cada capa en caché. Si una capa no cambió, la reutiliza. Como
-las dependencias cambian poco y el código cambia mucho, copiar primero `requirements.txt` e instalar consigue que, al cambiar tu código,
-Docker **no reinstale todas las librerías**: solo rehace las capas desde `COPY . .`. La construcción pasa de minutos a segundos.
-
-### `.dockerignore`
-
-Igual que `.gitignore`, pero para lo que **no** debe copiarse a la imagen: `.venv`, `node_modules`, `.git`, `__pycache__` y, sobre todo,
-`.env`. **Nunca metas secretos dentro de una imagen**: cualquiera que tenga la imagen puede leerlos.
-
-### Comandos básicos
-
-```bash
-docker build -t mi-api .                         # construir una imagen y llamarla mi-api
-docker run -p 8000:8000 mi-api                   # arrancar un contenedor
-docker run -p 8000:8000 -e MODO=produccion mi-api   # con una variable de entorno
-docker ps                                        # contenedores en marcha
-docker logs <id>                                 # ver lo que imprimió
-docker stop <id>                                 # detenerlo
-```
-
-`-p 8000:8000` conecta el puerto 8000 de tu ordenador con el 8000 del contenedor (`-p puerto_tuyo:puerto_del_contenedor`). Sin ese
-mapeo, la aplicación funciona dentro del contenedor pero no puedes llegar a ella desde fuera.
-
----
-
-## 9. docker compose: varios servicios a la vez
-
-Una aplicación real tiene varias piezas: tu API, una base de datos, quizá un frontend. **docker compose** las describe todas en un
-archivo `docker-compose.yml` y las levanta con un solo comando:
-
-```yaml
-services:
-  db:
-    image: postgres:16-alpine
-    environment:
-      POSTGRES_USER: tienda
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
-      POSTGRES_DB: tienda
-    volumes:
-      - datos_db:/var/lib/postgresql/data
-
-  api:
-    build: ./backend
-    env_file: .env
-    ports:
-      - "8000:8000"
-    depends_on:
-      - db
-
-volumes:
-  datos_db:
-```
-
-Puntos clave:
-
-- Cada servicio es un contenedor. `image` usa una imagen ya hecha; `build` construye una con tu Dockerfile.
-- Dentro de compose, los servicios se encuentran **por su nombre**: la API se conecta a la base de datos con el host `db` (no
-  `localhost`), por ejemplo `postgresql://tienda:clave@db:5432/tienda`.
-- `${DB_PASSWORD}` y `env_file: .env` leen los valores de tu `.env`, así el secreto no queda escrito en el YAML.
-- `depends_on` arranca `db` antes que `api` (aunque no garantiza que la base esté lista para aceptar conexiones: la aplicación debe
-  reintentar, como hace el backend de DataPath).
-
-```bash
-docker compose up -d --build      # construir y arrancar todo en segundo plano
-docker compose ps                 # estado de los servicios
-docker compose logs -f api        # seguir los logs de un servicio
-docker compose exec db psql -U tienda   # ejecutar un comando dentro de un contenedor
-docker compose down               # detener y borrar los contenedores
-```
-
----
-
-## 10. Volúmenes: dónde viven los datos
-
-Un contenedor es **desechable**: cuando lo borras (por ejemplo, con `docker compose down` o al reconstruirlo), todo lo que se escribió
-dentro de él **desaparece**. Para una base de datos eso sería un desastre.
-
-Un **volumen** guarda los datos fuera del contenedor. En el ejemplo de arriba, `datos_db:/var/lib/postgresql/data` dice: "la carpeta
-donde PostgreSQL guarda sus datos dentro del contenedor (`/var/lib/postgresql/data`) se guarda en el volumen `datos_db`". Puedes borrar
-y recrear el contenedor tantas veces como quieras: los datos siguen en el volumen.
-
-- `docker compose down` borra contenedores, **no** volúmenes.
-- `docker compose down -v` borra también los volúmenes: **los datos se pierden**. Úsalo solo cuando quieras empezar de cero.
-
-También existen los *bind mounts* (`./mi_carpeta:/app/datos`), que conectan una carpeta de tu ordenador con una del contenedor. Son
-útiles en desarrollo para que el contenedor vea tus cambios de código al instante.
-
-### Comprueba que entendiste
-
-**Pregunta:** levantas PostgreSQL en un contenedor sin volumen, cargas datos, haces `docker compose down` y `up`. ¿Qué encuentras?
-
-**Respuesta:** una base de datos vacía. Sin volumen, los datos vivían dentro del contenedor y se borraron con él.
-
----
-
-## 11. Cuando algo falla en Docker
-
-1. **`docker compose ps`**: ¿el servicio está en marcha (`running`) o se reinicia en bucle (`restarting`)?
-2. **`docker compose logs nombre`**: el error casi siempre está ahí. Léelo de abajo arriba, como un traceback.
-3. **`docker compose exec nombre sh`**: abre una terminal **dentro** del contenedor para mirar archivos o probar comandos.
-
-| Problema | Causa habitual |
-|---|---|
-| `port is already allocated` | Otro programa (u otro contenedor) ya usa ese puerto en tu ordenador. Cambia el puerto de la izquierda |
-| La API no conecta con la base | Usa `localhost` en lugar del nombre del servicio (`db`), o la base aún está arrancando |
-| Los cambios de código no se ven | No reconstruiste la imagen: `docker compose up -d --build` |
-| Los datos desaparecieron | Falta un volumen, o se usó `down -v` |
-| La imagen pesa varios GB | Falta `.dockerignore` o se usó una imagen base completa en lugar de `slim`/`alpine` |
-| `Bad Gateway` en nginx tras recrear el backend | nginx guardó la dirección antigua del backend; reinicia el servicio del frontend |
+Al principio de la ruta solo necesitas terminal, Git y variables de entorno para avanzar rápido sin fricción. Cuando llegues al módulo de producción, verás **Docker, Dockerfiles, `docker compose`, volúmenes y despliegue en la nube** en profundidad en [Despliegue en la nube para aplicaciones de IA](/tema/sys-despliegue).
 
 ---
 
@@ -509,9 +353,6 @@ También existen los *bind mounts* (`./mi_carpeta:/app/datos`), que conectan una
 | GitHub | `push`/`pull`; Pull Requests con revisión; `main` siempre funciona |
 | Secretos | `.gitignore` desde el principio; si se filtra una clave, **revocarla**; `.env.example` sí se sube |
 | Variables de entorno | `os.getenv("X", defecto)`; `.env`: `NOMBRE=valor`, el valor puede contener `=` |
-| Docker | Imagen (plantilla) → contenedor (en ejecución); Dockerfile con dependencias antes que el código |
-| Compose | Varios servicios en un YAML; se conectan por nombre de servicio |
-| Volúmenes | Los datos de una base de datos van en un volumen o se pierden |
 
 ## Autoevaluación final
 
@@ -520,9 +361,6 @@ También existen los *bind mounts* (`./mi_carpeta:/app/datos`), que conectan una
 3. ¿Por qué no se trabaja directamente en `main`?
 4. Subiste una API key a GitHub y la borraste en el commit siguiente. ¿Qué tienes que hacer?
 5. En un `.env`, ¿cuál es el valor de `URL=https://api.com/?token=abc=` ?
-6. ¿Qué diferencia hay entre una imagen y un contenedor?
-7. ¿Por qué en el Dockerfile se copia `requirements.txt` antes que el resto del código?
-8. Dentro de docker compose, ¿con qué host se conecta tu API a un servicio llamado `db`?
 
 **Respuestas:** 1) Cuenta cuántas líneas de `app.log` contienen "ERROR". 2) `add` prepara cambios para el próximo commit; `commit` crea
 la foto con lo preparado. 3) Porque `main` debe funcionar siempre (es lo que se despliega); los cambios se hacen en ramas y entran por

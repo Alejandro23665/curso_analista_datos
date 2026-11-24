@@ -23,8 +23,9 @@ services:
       STUDY_HOURS_PER_DAY: ${STUDY_HOURS_PER_DAY:-3}
       APP_TZ: ${APP_TZ:-America/Caracas}
       APP_PASSWORD: ${APP_PASSWORD:-}
-      ACTIVE_TRACKS: ${ACTIVE_TRACKS:-producto}
-      CORS_ORIGINS: http://localhost:5173,http://localhost:8080
+      ACTIVE_TRACKS: ${ACTIVE_TRACKS:-ai-engineer}
+      ACTIVE_INTERESTS: ${ACTIVE_INTERESTS:-machine-learning,ventas-b2b}
+      CORS_ORIGINS: http://localhost:5173,http://localhost:8080,http://localhost:8081
     depends_on:
       db:
         condition: service_healthy
@@ -37,7 +38,7 @@ services:
     depends_on:
       - backend
     ports:
-      - "127.0.0.1:8080:80"
+      - "127.0.0.1:${FRONTEND_PORT:-8081}:80"
 
 volumes:
   pgdata:

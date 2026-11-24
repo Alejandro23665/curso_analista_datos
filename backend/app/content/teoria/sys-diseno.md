@@ -236,12 +236,9 @@ estado del cubo se guarda en Redis para que todos compartan el límite.
 
 ---
 
-## 6. Observabilidad
+## 6. Observabilidad en sistemas distribuidos
 
-Cuantas más piezas tiene un sistema, más difícil es saber qué falló. Lo viste en el capítulo de calidad: **logs estructurados**,
-**métricas** (latencia, tráfico, errores, saturación) y **seguimiento de errores**. En sistemas con colas y varios servicios se añade la
-**trazabilidad distribuida**: un identificador de petición (*request id* o *trace id*) que se propaga por todas las piezas, para seguir
-una petición de principio a fin en los logs.
+Logs estructurados, métricas y alertas generales viven en [Pruebas, CI/CD y operación en producción](/tema/sys-calidad), y la instrumentación de trazas, costos y latencia para sistemas de IA en [Observabilidad, caching y LLMOps en producción](/tema/ia-observabilidad-llmops). Cuando añades colas y varios servicios, la pieza extra que los une es propagar un `trace_id` único en cada petición y mensaje de cola para reconstruir el recorrido completo.
 
 ---
 

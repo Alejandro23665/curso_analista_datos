@@ -146,13 +146,7 @@ token 0; entre 0.6 y 0.9, el 1; por encima, el 2. Es lo que implementas en el ej
 
 ### La temperatura
 
-Dividir los logits entre la temperatura antes del softmax cambia cuánto se arriesga el modelo (lo viste en la ruta):
-
-| Temperatura | Efecto |
-|---|---|
-| Baja (0.5) | Casi siempre el token más probable: texto repetitivo y "seguro" |
-| 1.0 | Las probabilidades que aprendió el modelo |
-| Alta (1.5) | Más variedad, más errores y texto más raro |
+Dividir los logits entre la temperatura antes del `softmax` controla si el muestreo es más conservador (`T < 1`) o más variado (`T > 1`). Si necesitas repasar el cálculo exacto de softmax, temperatura y la intuición de la atención Q/K/V, vuelve a [Cómo funcionan los LLMs por dentro](/tema/ia-llm-fundamentos); aquí pasamos directo a implementarlo en PyTorch.
 
 ---
 

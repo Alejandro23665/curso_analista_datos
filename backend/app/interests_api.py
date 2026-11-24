@@ -47,7 +47,7 @@ def _area_summary(area, states):
 def list_interests(db: Session = Depends(get_db)):
     states = topic_states(db)
     areas = []
-    for area in intereses.AREAS:
+    for area in intereses.visible_areas():
         summary = _area_summary(area, states)
         areas.append({k: summary[k] for k in ("slug", "title", "description", "percent", "topics_total", "topics_completed", "total_hours")}
                      | {"blocks": len(summary["blocks"])})
@@ -56,7 +56,7 @@ def list_interests(db: Session = Depends(get_db)):
 
 @router.get("/interests/{slug}")
 def get_interest(slug: str, db: Session = Depends(get_db)):
-    area = intereses.get_area(slug)
+    area = intereses.get_visible_area(slug)
     if not area:
         raise HTTPException(404, "Área no encontrada")
     return _area_summary(area, topic_states(db))

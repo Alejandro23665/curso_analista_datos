@@ -3,8 +3,8 @@ así puedes editarlo o ampliarlo sin tocar la base de datos."""
 import hashlib
 from pathlib import Path
 
-from . import (fase_bi, fase_carrera, fase_de, fase_empleo, fase_estadistica, fase_fundamentos, fase_ia_asistida, fase_ia_avanzada,
-               fase_logica, fase_ml, fase_pandas, fase_producto, fase_python, fase_sql)
+from . import (ai_engineer_temas, fase_ai_engineer, fase_bi, fase_carrera, fase_de, fase_empleo, fase_estadistica, fase_fundamentos,
+               fase_ia_asistida, fase_ia_avanzada, fase_logica, fase_ml, fase_pandas, fase_producto, fase_python, fase_sql)
 from .recursos import RECURSOS, seccion_recursos
 
 PHASES = [
@@ -28,10 +28,12 @@ PHASES = [
      "description": "Python profesional, APIs, seguridad, arquitectura, diseño de sistemas, producción y validación de startups."},
     {"slug": "carrera", "title": "Carrera: empleo y freelance en IA y backend",
      "description": "Interfaces para apps con IA, freelance, algoritmos para entrevistas, inglés técnico y búsqueda de empleo."},
+    {"slug": "ai-engineer", "title": "AI Engineer: LLMs, RAG, Agentes y Producción",
+     "description": "Prompting estructurado, Context Engineering, multimodalidad, RAG de producción, Agent Harnesses, LangGraph, LLMOps, Fine-Tuning, Inferencia y Capstones."},
 ]
 
 TOPICS = [t for module in (fase_fundamentos, fase_logica, fase_python, fase_sql, fase_pandas, fase_ia_asistida, fase_estadistica, fase_bi, fase_de, fase_ml, fase_producto,
-                           fase_ia_avanzada, fase_carrera, fase_empleo)
+                           fase_ia_avanzada, fase_ai_engineer, ai_engineer_temas, fase_carrera, fase_empleo)
           for t in module.TOPICS]
 
 # Capítulos largos: si existe content/teoria/<slug>.md, sustituye a la teoría corta del tema

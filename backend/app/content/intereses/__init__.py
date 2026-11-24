@@ -8,6 +8,7 @@ Cada área es un paquete dentro de esta carpeta (por ejemplo, `ml/`) con:
 Para añadir un área nueva basta con crear su carpeta: se descubre sola al arrancar.
 """
 import importlib
+import os
 import pkgutil
 from pathlib import Path
 
@@ -28,6 +29,19 @@ for _info in sorted(pkgutil.iter_modules(__path__), key=lambda m: m.name):
 
 AREAS.sort(key=lambda a: (a.get("order", 100), a["title"]))
 _AREA_BY_SLUG = {a["slug"]: a for a in AREAS}
+
+
+# Áreas visibles en /intereses. Las demás siguen definidas (y su progreso guardado), solo ocultas.
+# Para reactivarlas: variable de entorno ACTIVE_INTERESTS, p. ej. "machine-learning,ventas-b2b,arquitecto-agentes,analisis-datos,marketing".
+ACTIVE_INTERESTS = [s.strip() for s in os.getenv("ACTIVE_INTERESTS", "machine-learning,ventas-b2b").split(",") if s.strip()]
+
+
+def visible_areas():
+    return [a for slug in ACTIVE_INTERESTS for a in AREAS if a["slug"] == slug]
+
+
+def get_visible_area(slug):
+    return next((a for a in visible_areas() if a["slug"] == slug), None)
 
 
 def get_area(slug):

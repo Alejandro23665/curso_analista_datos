@@ -12,6 +12,82 @@ EMPLEO = ["empleo-portafolio", "empleo-entrevistas"]
 
 TRACKS = [
     {
+        "slug": "ai-engineer",
+        "title": "AI Engineer",
+        "icon": "🤖",
+        "description": "De los fundamentos de Python a sistemas de IA en producción: primero una demo desplegada, después salir al mercado "
+                       "mientras profundizas en RAG, agentes, evaluación y producción.",
+        "sections": [
+            {
+                "title": "Módulo 1 · Python y lógica",
+                "topics": [
+                    "python-fundamentos", "python-estructuras", "logica-trazar", "logica-patrones",
+                    "logica-descomponer", "python-datos", "sys-python-pro", "leer-depurar-codigo", "de-herramientas",
+                ],
+                "description": "La base para que lo demás no se olvide: sintaxis, lógica, leer y depurar código, terminal y Git. "
+                               "De «Linux, Git y Docker» estudia ahora la terminal y Git; Docker lo usarás de verdad en el módulo 8.",
+            },
+            {
+                "title": "Módulo 2 · SQL esencial",
+                "topics": ["sql-select", "sql-agregaciones", "sql-joins", "sql-subconsultas-cte"],
+                "description": "Lo que se usa a diario: filtros, agregaciones, JOIN y CTE. Las funciones de ventana van en el módulo 4, "
+                               "cuando prepares entrevistas.",
+            },
+            {
+                "title": "Módulo 3 · Tu primera demo con IA",
+                "topics": ["sys-apis", "python-async", "ia-llm-fundamentos", "ia-sdk-lab", "ia-prompt-structured", "ia-llm-rag",
+                           "sys-seguridad", "frontend-ia"],
+                "description": "APIs con FastAPI, Python asíncrono, cómo funcionan los LLM, un laboratorio con llamadas reales a un modelo, "
+                               "prompts y salidas estructuradas, RAG, seguridad e interfaz con streaming. "
+                               "Al terminar construye y despliega la demo del chatbot para tu portafolio.",
+            },
+            {
+                "title": "Módulo 4 · Salir al mercado (en paralelo)",
+                "topics": ["freelance-clientes", "ia-automatizaciones", "empleo-ia", "algoritmos-entrevistas", "empleo-entrevistas",
+                           "sql-ventanas", "ingles-tecnico"],
+                "description": "Empieza en cuanto tengas la demo y combínalo con los módulos siguientes: propuestas, automatizaciones "
+                               "para clientes (webhooks, bots, OAuth), postulaciones y práctica de entrevistas cada semana, no al final.",
+            },
+            {
+                "title": "Módulo 5 · Contexto y RAG de producción",
+                "topics": ["ia-context-memoria", "ia-rag-avanzado", "ia-multimodal", "ia-text-to-sql", "proyecto-rag-evals"],
+                "description": "Presupuesto de contexto y memoria, búsqueda híbrida, reranking, citas, documentos complejos "
+                               "y asistentes que consultan la base de datos. "
+                               "Cierra con el primer proyecto de portafolio: un RAG con evaluación.",
+            },
+            {
+                "title": "Módulo 6 · Agentes",
+                "topics": ["ia-agentes", "ia-agent-harness", "ia-orquestacion-multiagente", "ia-agentes-codigo", "proyecto-agente-mcp"],
+                "description": "Tool calling, MCP, el arnés que hace fiable a un agente, grafos de estado y agentes de código. "
+                               "Cierra con el segundo proyecto: un agente con herramientas, permisos y trazas.",
+            },
+            {
+                "title": "Módulo 7 · Evaluación, observabilidad y seguridad de IA",
+                "topics": ["ia-evals-seguridad", "ia-seguridad", "ia-observabilidad-llmops"],
+                "description": "Lo que más diferencia a un junior: medir con conjuntos de evaluación, defender el sistema de la inyección "
+                               "de instrucciones, leer trazas y controlar costos.",
+            },
+            {
+                "title": "Módulo 8 · Producción",
+                "topics": ["sys-bd-apps", "sys-calidad", "sys-arquitectura", "sys-despliegue", "proyecto-mvp"],
+                "description": "Transacciones e índices, pruebas y CI/CD, arquitectura, despliegue en la nube y tu MVP en producción "
+                               "con usuarios reales.",
+            },
+            {
+                "title": "Módulo 9 · Entender los modelos por dentro",
+                "topics": ["ml-matematicas", "estadistica", "ml-clasico", "ml-redes", "pandas-basico"],
+                "description": "Vectores, probabilidad, entrenamiento, sobreajuste y redes neuronales: el vocabulario para leer "
+                               "documentación y entender por qué los modelos se comportan como lo hacen.",
+            },
+            {
+                "title": "Más adelante · Especialización",
+                "topics": ["ml-pytorch", "ml-mini-gpt", "ia-finetuning-lora", "ia-inferencia-serving", "sys-diseno", "est-ab-testing"],
+                "description": "Rara vez se piden a un junior que integra IA con APIs. Estúdialos cuando ya tengas ingresos o empleo, "
+                               "o cuando un proyecto lo exija.",
+            },
+        ],
+    },
+    {
         "slug": "ingeniero-datos",
         "title": "Ingeniero de datos",
         "icon": "🛠️",
@@ -48,7 +124,7 @@ TRACKS = [
              "description": "Empieza en cuanto tengas la demo y combínala con las secciones siguientes: propuestas freelance, "
                             "postulaciones y práctica de entrevistas cada semana, no al final."},
             {"title": "IA a fondo: agentes, evaluación y desarrollo con agentes",
-             "topics": ["ia-agentes-codigo", "ia-agentes", "ia-evals-seguridad"],
+             "topics": ["ia-agentes-codigo", "ia-agentes", "ia-evals-seguridad", "ia-seguridad"],
              "description": "Convierte tu demo en un sistema con herramientas, evaluado y seguro: es lo que más te diferencia como junior."},
             {"title": "Bases de datos y producción", "topics": ["de-modelado", "sys-bd-apps", "sys-calidad", "sys-arquitectura"]},
             {"title": "Producto y startup", "topics": ["bi-metricas", "est-ab-testing", "startup-mvp", "proyecto-mvp"]},
@@ -74,8 +150,8 @@ TRACKS = [
 ]
 
 # Rutas que se muestran en la web. Las demás siguen definidas (y su progreso guardado), solo ocultas.
-# Para reactivarlas: variable de entorno ACTIVE_TRACKS, por ejemplo "producto,ingeniero-datos,analista".
-ACTIVE_TRACKS = [s.strip() for s in os.getenv("ACTIVE_TRACKS", "producto").split(",") if s.strip()]
+# Para reactivarlas: variable de entorno ACTIVE_TRACKS, por ejemplo "ai-engineer,producto,ingeniero-datos,analista".
+ACTIVE_TRACKS = [s.strip() for s in os.getenv("ACTIVE_TRACKS", "ai-engineer").split(",") if s.strip()]
 
 
 def visible_tracks():

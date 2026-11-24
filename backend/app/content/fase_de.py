@@ -272,9 +272,9 @@ assert base == [{"id": 1, "nombre": "Ana"}, {"id": 2, "nombre": "Luis"}], "No mo
     {
         "slug": "de-herramientas",
         "phase": "de",
-        "title": "Linux, Git y Docker",
-        "summary": "La caja de herramientas diaria: terminal, control de versiones, contenedores y variables de entorno.",
-        "hours": 12,
+        "title": "Terminal, Git y variables de entorno",
+        "summary": "La caja de herramientas diaria desde el día 1: terminal, Git, ramas, GitHub, secretos y variables de entorno.",
+        "hours": 8,
         "theory": r"""
 # Linux, Git y Docker
 

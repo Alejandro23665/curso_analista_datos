@@ -6,7 +6,7 @@ TOPICS = [
         "phase": "estadistica",
         "title": "Estadística descriptiva y distribuciones",
         "summary": "Centro, dispersión, percentiles, forma de una distribución, la normal, puntuaciones z y valores atípicos.",
-        "hours": 8,
+        "hours": 4,
         "theory": r"""
 # Estadística descriptiva y distribuciones
 

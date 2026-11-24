@@ -3,7 +3,10 @@
 Uso (desde la carpeta backend):   python -m app.content_check
 Las consultas marcadas pg_only=True usan funciones propias de PostgreSQL y se validan aparte.
 """
+import ast
+import asyncio
 import importlib.util
+import inspect
 import io
 import sqlite3
 import sys
@@ -17,13 +20,24 @@ KINDS = {"sql", "python", "quiz", "checklist", "parsons", "predict"}
 errors, warnings = [], []
 
 
+def _exec(source, name, ns):
+    """Igual que el worker del navegador: admite `await` en el nivel superior (ejercicios de asyncio)."""
+    pending = eval(compile(source, name, "exec", flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT), ns)
+    if inspect.iscoroutine(pending):
+        asyncio.run(_esperar(pending))
+
+
+async def _esperar(pending):
+    await pending
+
+
 def run_python(code, tests):
     ns = {"__name__": "__main__"}
     buf = io.StringIO()
     try:
         with redirect_stdout(buf):
-            exec(compile(code, "<codigo>", "exec"), ns)
-            exec(compile(tests, "<pruebas>", "exec"), ns)
+            _exec(code, "<codigo>", ns)
+            _exec(tests, "<pruebas>", ns)
         return True, ""
     except AssertionError as exc:
         return False, "AssertionError: %s" % exc

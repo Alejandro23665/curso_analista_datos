@@ -28,33 +28,7 @@ hacia dentro**.
 
 ### Trazar a mano: la técnica más útil
 
-**Trazar** es seguir el programa línea a línea con unos datos concretos, anotando el valor de cada variable. Es lo que hace un
-depurador, pero en papel, y te obliga a entender cada línea.
-
-```python
-def promedio_positivos(numeros):
-    total = 0
-    cantidad = 0
-    for n in numeros:
-        if n > 0:
-            total += n
-            cantidad += 1
-    return total / cantidad
-```
-
-Traza con `[4, -2, 6]`:
-
-| Paso | `n` | ¿`n > 0`? | `total` | `cantidad` |
-|---|---|---|---|---|
-| inicio | | | 0 | 0 |
-| vuelta 1 | 4 | sí | 4 | 1 |
-| vuelta 2 | -2 | no | 4 | 1 |
-| vuelta 3 | 6 | sí | 10 | 2 |
-| `return` | | | 10 / 2 = **5.0** | |
-
-Ahora traza con `[-1, -3]`: `cantidad` termina en 0 y `total / cantidad` lanza `ZeroDivisionError`. Trazando con un caso borde
-encontraste un bug sin ejecutar nada. **Siempre traza al menos un caso normal y un caso borde** (vacío, todo negativo, un solo
-elemento).
+**Trazar** es seguir el programa línea a línea con un caso normal y un caso borde (lista vacía, todos negativos, un solo elemento), anotando el valor de cada variable sin ejecutar nada. La técnica completa con tablas paso a paso está en [Lógica I: seguir el código a mano](/tema/logica-trazar); aplícala siempre antes de tocar una función con un bug.
 
 ### Leer un proyecto nuevo
 

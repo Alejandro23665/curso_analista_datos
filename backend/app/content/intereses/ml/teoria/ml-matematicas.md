@@ -187,19 +187,7 @@ media 0 y desviación 1.
 
 ### De puntuaciones a probabilidades: softmax
 
-La red produce primero **puntuaciones** cualesquiera (*logits*), que pueden ser negativas o mayores que 1. La función **softmax** las
-convierte en probabilidades: aplica la exponencial (que hace todo positivo y exagera las diferencias) y divide entre la suma.
-
-```python
-def softmax(z):
-    e = np.exp(z - np.max(z))     # restar el máximo evita desbordamientos
-    return e / e.sum()
-
-softmax(np.array([2.0, 1.0, 0.1]))   # [0.659, 0.242, 0.099]
-```
-
-Ya viste en la ruta (*Cómo funcionan los LLMs por dentro*) cómo la **temperatura** divide los logits antes del softmax para hacer la
-distribución más "afilada" o más "plana".
+Una red neuronal produce primero puntuaciones sin acotar (*logits*), y **softmax** las convierte en una distribución de probabilidades que suma 1 (aplicando `exp` y dividiendo entre la suma, restando el máximo para estabilidad numérica). La explicación paso a paso y el efecto de la **temperatura** están completos en [Cómo funcionan los LLMs por dentro](/tema/ia-llm-fundamentos).
 
 ### Entropía: cuánta incertidumbre hay
 

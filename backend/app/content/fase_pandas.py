@@ -6,7 +6,7 @@ TOPICS = [
         "phase": "pandas",
         "title": "pandas: Series, DataFrames y selección",
         "summary": "Estructuras de pandas, selección con loc/iloc, filtros booleanos, columnas nuevas y orden.",
-        "hours": 12,
+        "hours": 4,
         "theory": r"""
 # pandas: Series, DataFrames y selección
 

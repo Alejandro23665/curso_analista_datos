@@ -247,35 +247,7 @@ prompt.
 
 ## 7. Medir: sin evaluación, "parece que funciona"
 
-El error más común con los RAG es probarlo con tres preguntas, ver que responde bien y darlo por terminado. Con preguntas reales,
-fallará de formas que no viste. Hay que **medir**.
-
-### El conjunto de evaluación
-
-Prepara entre 30 y 100 preguntas **realistas** (idealmente, preguntas reales de clientes), cada una con:
-
-- La **respuesta esperada** (o los puntos que debe contener).
-- El **fragmento o documento** donde está la respuesta.
-- Incluye a propósito: preguntas cuya respuesta **no está** en los documentos, preguntas ambiguas, preguntas con códigos o números
-  exactos y preguntas mal escritas.
-
-### Qué medir
-
-| Métrica | Pregunta que responde | Cómo |
-|---|---|---|
-| **Recuperación** (*hit rate* en k) | ¿Está el fragmento correcto entre los k recuperados? | Automático: compara ids |
-| **Fidelidad** | ¿La respuesta se apoya solo en los fragmentos, sin inventar? | Revisión humana o un LLM como juez |
-| **Corrección** | ¿Responde bien a la pregunta? | Comparando con la respuesta esperada |
-| **"No lo sé" correcto** | ¿Admite que no sabe cuando la respuesta no está? | Las preguntas sin respuesta del conjunto |
-| Latencia y costo | ¿Es usable y rentable? | `usage` y tiempos de cada llamada |
-
-**Separa los problemas:** si la recuperación falla (el fragmento correcto no llega al modelo), ningún prompt arreglará la respuesta: hay
-que mejorar el chunking o la búsqueda. Si la recuperación acierta pero la respuesta falla, el problema está en el prompt o en el modelo.
-Medir las dos cosas por separado te dice dónde trabajar.
-
-Con este conjunto, cada cambio (otro tamaño de fragmento, búsqueda híbrida, otro modelo, otro prompt) se convierte en un **experimento con
-números**: "la recuperación pasó del 72 % al 88 %". Eso es exactamente lo que diferencia un proyecto profesional de una demo, y lo que
-deberías mostrar en el README de tu portafolio.
+El error más común con un RAG es probarlo con tres preguntas y darlo por terminado. En producción hay que separar **recuperación** (¿llegó el fragmento correcto?) de **generación** (¿la respuesta se apoya solo en esos fragmentos sin inventar?) y medir cada cambio sobre un conjunto fijo de casos. Todo el diseño del conjunto de evaluación, las métricas (`Recall@k`, `MRR`, fidelidad, abstención) y la evaluación automatizada se desarrollan a fondo en [Evaluación de sistemas de IA (evals)](/tema/ia-evals-seguridad).
 
 ---
 

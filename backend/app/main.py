@@ -205,12 +205,13 @@ def get_topic(slug: str, track: str | None = None, area: str | None = None, db: 
         )
     }
     # Tema de interés (o tema de una ruta abierto desde un área que lo reutiliza): se navega dentro del área
-    area_ctx = content.intereses.get_area(topic.get("interest") or area or "")
+    belongs = content.tracks_with_topic(slug)
+    area_slug = area or (topic.get("interest") if not belongs else "")
+    area_ctx = content.intereses.get_area(area_slug) if area_slug else None
     if area_ctx and slug in content.intereses.area_topic_slugs(area_ctx):
         belongs, order = [], content.intereses.area_topic_slugs(area_ctx)
         chosen = {"slug": area_ctx["slug"], "title": area_ctx["title"], "kind": "interest"}
     else:
-        belongs = content.tracks_with_topic(slug)
         chosen = content.get_track(track)
         if slug not in content.track_topic_slugs(chosen) and belongs:
             chosen = content.get_track(belongs[0]["slug"])

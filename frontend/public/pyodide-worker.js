@@ -4,21 +4,28 @@ const PYODIDE_VERSION = "0.26.4";
 importScripts("https://cdn.jsdelivr.net/pyodide/v" + PYODIDE_VERSION + "/full/pyodide.js");
 
 const WRAPPER = `
-import sys, io, json, traceback
+import ast, inspect, sys, io, json, traceback
 
-def __run(user_code, tests):
+async def __exec(source, name, ns):
+    # Permite "await" en el nivel superior (ejercicios de asyncio): si lo hay, eval devuelve una corrutina
+    code = compile(source, name, "exec", flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)
+    pending = eval(code, ns)
+    if inspect.iscoroutine(pending):
+        await pending
+
+async def __run(user_code, tests):
     ns = {"__name__": "__main__"}
     buffer = io.StringIO()
     previous = sys.stdout
     sys.stdout = buffer
     result = {"passed": False, "error": None, "feedback": None}
     try:
-        exec(compile(user_code, "<tu_codigo>", "exec"), ns)
+        await __exec(user_code, "<tu_codigo>", ns)
     except BaseException:
         result["error"] = traceback.format_exc(limit=-3)
     else:
         try:
-            exec(compile(tests, "<pruebas>", "exec"), ns)
+            await __exec(tests, "<pruebas>", ns)
             result["passed"] = True
         except AssertionError as exc:
             result["feedback"] = str(exc) or "Alguna comprobacion no se cumplio."
@@ -54,7 +61,7 @@ self.onmessage = async (event) => {
     self.postMessage({ id, status: "running" });
     pyodide.globals.set("__user_code", code);
     pyodide.globals.set("__tests", tests);
-    const raw = pyodide.runPython("__run(__user_code, __tests)");
+    const raw = await pyodide.runPythonAsync("await __run(__user_code, __tests)");
     self.postMessage({ id, status: "done", result: JSON.parse(raw) });
   } catch (error) {
     ready = ready && null;
