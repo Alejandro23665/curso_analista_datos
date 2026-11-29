@@ -24,7 +24,7 @@ services:
       APP_TZ: ${APP_TZ:-America/Caracas}
       APP_PASSWORD: ${APP_PASSWORD:-}
       ACTIVE_TRACKS: ${ACTIVE_TRACKS:-ai-engineer}
-      ACTIVE_INTERESTS: ${ACTIVE_INTERESTS:-machine-learning,ventas-b2b,marketing}
+      ACTIVE_INTERESTS: ${ACTIVE_INTERESTS:-arquitecto-agentes,machine-learning,edicion-ia}
       CORS_ORIGINS: http://localhost:5173,http://localhost:8080,http://localhost:8081
     depends_on:
       db:

@@ -1,7 +1,7 @@
 """Área de interés: Comunicación y marketing moderno.
 
-Bloques A (comunicar con claridad) y B (crecer en Instagram y TikTok divulgando IA y startups) completos. Pendientes: los bloques C
-(de la audiencia a los clientes) y D (medir y el reto de 30 días). Los temas del bloque A están al final de TOPICS.
+Bloques A (comunicar con claridad), B (crecer en Instagram y TikTok divulgando IA y startups), C (de la audiencia a los clientes) y
+D (medir, iterar y el reto de 30 días) completos.
 """
 from ..._helpers import checklist, py, quiz
 
@@ -36,6 +36,20 @@ AREA = {
                            "formatos propios, carruseles, construir en público, producir sin agotarte y comunidad.",
             "topics": ["mk-algoritmos", "mk-nicho", "mk-divulgar-ia", "mk-ganchos", "mk-tendencias", "mk-video",
                        "mk-crear-tendencia", "mk-carruseles", "mk-en-publico", "mk-produccion", "mk-comunidad"],
+        },
+        {
+            "label": "C",
+            "title": "De la audiencia a los clientes",
+            "description": "Convertir visualizaciones en conversaciones y proyectos: perfil orientado a conversión, lead magnets con "
+                           "comentarios clave, cualificación por DM hasta la llamada de diagnóstico, casos de estudio y tu primera oferta.",
+            "topics": ["mk-perfil-embudo", "mk-lead-magnet", "mk-dm-llamada", "mk-oferta-prueba"],
+        },
+        {
+            "label": "D",
+            "title": "Medir, iterar y el reto de 30 días",
+            "description": "Leer tu embudo de vistas a ingresos, experimentar rápido doblando lo que funciona y sostener un reto de 30 "
+                           "días con un sistema semanal realista.",
+            "topics": ["mk-metricas-embudo", "mk-iteracion", "mk-reto-30-dias"],
         },
     ],
 }
@@ -592,5 +606,7 @@ assert subtitulos("supercalifragilístico ok", 8) == ["supercalifragilístico", 
 
 # Segunda parte del bloque B y bloque A
 from .temas_extra import TOPICS as _MAS  # noqa: E402
+# Bloques C y D
+from .temas_cd import TOPICS as _CD  # noqa: E402
 
-TOPICS = TOPICS + _MAS
+TOPICS = TOPICS + _MAS + _CD
