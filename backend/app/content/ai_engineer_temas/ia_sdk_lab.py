@@ -20,18 +20,18 @@ TOPIC = {
             "Haz el laboratorio de la teoría **en tu ordenador**, en orden, y marca cada paso cuando lo hayas visto funcionar "
             "con tus propios ojos. No marques nada que solo hayas leído.",
             [
-                "Paso 1: tengo la carpeta del proyecto con el entorno virtual activado, `anthropic` y `python-dotenv` instalados, "
+                "Paso 1: tengo la carpeta del proyecto con el entorno virtual activado, `openai` y `python-dotenv` instalados, "
                 "y `git status` NO muestra el archivo `.env`.",
-                "Paso 1: configuré un límite de gasto en la consola del proveedor y copié el identificador del modelo desde la documentación oficial.",
-                "Paso 2: hice mi primera llamada, imprimí el objeto completo y localicé `content`, `stop_reason` y `usage`.",
-                "Paso 3: comprobé con dos llamadas separadas que el modelo no recuerda, y con el bucle de chat vi crecer los tokens de entrada turno a turno.",
-                "Paso 4: provoqué una respuesta cortada con un `max_tokens` bajo y vi `stop_reason == \"max_tokens\"`; probé `temperature` y anoté qué pasó con mi modelo.",
-                "Paso 5: vi la respuesta aparecer poco a poco con streaming y obtuve el uso de tokens con `get_final_message()`.",
-                "Paso 6: vi las dos vueltas del bucle de la herramienta (`tool_use` y luego `end_turn`) y la respuesta usó la hora real de mi máquina.",
-                "Paso 7: provoqué un error de autenticación, un timeout y un modelo inexistente, y leí el mensaje de cada uno.",
-                "Paso 8: mi chat escribe una línea por llamada en `llamadas.jsonl` con tokens y costo, usando precios copiados de la página oficial.",
-                "Paso 9: ejecuté dos veces una llamada con un prefijo largo en caché y vi `cache_read_input_tokens` mayor que cero en la segunda.",
-                "Paso 11: clasifiqué varios textos a la vez con el cliente asíncrono y un semáforo, y medí que tarda menos que una a una.",
+                "Paso 1: configuré `LLM_BASE_URL`, `LLM_API_KEY` y `LLM_MODEL` en `.env` con el proveedor que elegí (Gemini, Groq, OpenRouter u Ollama).",
+                "Paso 2: hice mi primera llamada, imprimí el objeto completo y localicé `choices[0].message`, `finish_reason` y `usage`.",
+                "Paso 3: comprobé con dos llamadas separadas que el modelo no recuerda, y con el bucle de chat vi crecer `prompt_tokens` turno a turno.",
+                "Paso 4: provoqué una respuesta cortada con un `max_tokens` bajo y vi `finish_reason == \"length\"`; probé `temperature` y comparé la variación.",
+                "Paso 5: vi la respuesta aparecer poco a poco con `stream=True` y recogí el motivo de parada y el uso de tokens.",
+                "Paso 6: vi las dos vueltas del bucle de la herramienta (`tool_calls` y luego `stop`) y la respuesta usó la hora real de mi máquina.",
+                "Paso 7: provoqué un error de autenticación (o modelo inexistente) y un timeout corto, y leí la excepción de cada uno.",
+                "Paso 8: mi chat escribe una línea por llamada en `llamadas.jsonl` con tokens y costo estimado.",
+                "Paso 9: probé dos llamadas seguidas con un prefijo largo fijo y comprobé cómo reporta mi proveedor los tokens en caché.",
+                "Paso 11: clasifiqué varios textos a la vez con `AsyncOpenAI` y un semáforo, y medí que tarda menos que una a una.",
             ],
         ),
         py(
