@@ -113,74 +113,90 @@ Una red neuronal solo trabaja con números, así que el primer paso de un LLM es
 
 ## 4. De puntuaciones a probabilidades: softmax y temperatura
 
-En cada paso, el modelo produce una **puntuación** para cada token posible de su vocabulario (decenas de miles). Esas puntuaciones se
-llaman **logits** y pueden ser cualquier número: positivo, negativo, grande o pequeño. Para elegir el siguiente token hay que convertirlas
-en **probabilidades** (números entre 0 y 1 que suman 1). Eso lo hace la función **softmax**.
+En cada paso, el modelo produce una **puntuación** cruda para cada token posible de su vocabulario (decenas de miles). Esas puntuaciones
+se llaman **logits** y pueden ser cualquier número: positivos, negativos, grandes o pequeños (por ejemplo `[3.0, 1.0, -2.0]`).
 
-### Softmax paso a paso
+### ¿Por qué no basta con dividir entre la suma?
 
-Para cada logit `z`, softmax calcula `e^z` (la función exponencial) y divide entre la suma de todos:
+Si intentaras convertir `[3.0, 1.0, -2.0]` en probabilidades dividiendo entre su suma (`2.0`), obtendrías `[1.5, 0.5, -1.0]`: números
+mayores que 1 y **probabilidades negativas**, algo imposible. Peor aún, si la suma fuera `0`, dividirías entre cero.
+
+Necesitamos una función que haga dos cosas a la vez:
+1. Vuelva **todos los números estrictamente positivos** (sin importar si el logit era negativo).
+2. Haga que **todos sumen exactamente 1**.
+
+Eso es **softmax**: primero aplica la exponencial `e^z` a cada logit (porque `e` elevado a cualquier número, incluso negativo, siempre es
+positivo) y luego divide cada resultado entre la suma total:
 
 ```
 p_i = e^(z_i) / (e^(z_1) + e^(z_2) + ... + e^(z_n))
 ```
 
-Ejemplo con tres tokens candidatos y logits `[3.0, 1.0, 0.0]`:
+### Softmax paso a paso
 
-| Token | logit `z` | `e^z` | probabilidad |
-|---|---|---|---|
-| A | 3.0 | 20.09 | 20.09 / 23.81 = **0.844** |
-| B | 1.0 | 2.72 | 2.72 / 23.81 = **0.114** |
-| C | 0.0 | 1.00 | 1.00 / 23.81 = **0.042** |
-| | | suma = 23.81 | suma = 1.000 |
+Imagina que el modelo completa `"El cielo es ___"` y da estos logits a tres candidatos:
 
-Por qué la exponencial: siempre da números positivos (las probabilidades no pueden ser negativas) y **exagera las diferencias**: un logit
-solo dos puntos mayor se convierte en una probabilidad unas siete veces mayor (`e^2 ≈ 7.4`).
+| Token | logit `z` | Paso 1: `e^z` (todo positivo) | Paso 2: dividir entre la suma (`23.81`) | Probabilidad |
+|---|---|---|---|---|
+| `"azul"` | `3.0` | `e^3.0 = 20.09` | `20.09 / 23.81` | **0.844** (84.4%) |
+| `"gris"` | `1.0` | `e^1.0 = 2.72` | `2.72 / 23.81` | **0.114** (11.4%) |
+| `"verde"` | `0.0` | `e^0.0 = 1.00` | `1.00 / 23.81` | **0.042** (4.2%) |
+| | | **suma = 23.81** | | **suma = 1.000** |
 
-En Python, `e^z` es `math.exp(z)`.
+Fíjate en un efecto importantísimo de `e^z`: **exagera las diferencias**. `"azul"` solo le sacaba 2 puntos de logit a `"gris"` (`3.0` vs
+`1.0`), pero tras pasar por la exponencial termina siendo **más de 7 veces más probable** (`e² ≈ 7.4`). En Python, `e^z` es `math.exp(z)`.
 
-### La temperatura
+### La temperatura: el dial de contraste
 
-La **temperatura** `T` divide los logits **antes** del softmax:
+La **temperatura** `T` divide todos los logits **antes** del softmax:
 
 ```
 p_i = e^(z_i / T) / Σ e^(z_j / T)
 ```
 
-Con los mismos logits `[3.0, 1.0, 0.0]`:
+Piensa en `T` como un **dial de contraste**:
+- **Si `T = 0.5`**, dividir entre `0.5` es lo mismo que **multiplicar por 2**: las distancias entre logits se estiran (`[3, 1, 0]` pasa a
+  `[6, 2, 0]`) y el ganador aplasta al resto.
+- **Si `T = 2.0`**, dividir entre `2` **aplasta** las distancias (`[3, 1, 0]` pasa a `[1.5, 0.5, 0]`), acercando a los candidatos menos
+  probables.
 
-| Temperatura | logits divididos | probabilidades (A, B, C) | Efecto |
+| Temperatura | Logits divididos (`z / T`) | Probabilidades (`azul`, `gris`, `verde`) | Efecto práctico |
 |---|---|---|---|
-| `T = 0.5` | `[6.0, 2.0, 0.0]` | 0.98, 0.02, 0.00 | Casi siempre elige A |
-| `T = 1.0` | `[3.0, 1.0, 0.0]` | 0.84, 0.11, 0.04 | La distribución "natural" |
-| `T = 2.0` | `[1.5, 0.5, 0.0]` | 0.63, 0.23, 0.14 | Más variedad |
+| `T = 0.5` | `[6.0, 2.0, 0.0]` | **0.98**, 0.02, 0.00 | Casi siempre elige `"azul"` (estable) |
+| `T = 1.0` | `[3.0, 1.0, 0.0]` | **0.84**, 0.11, 0.04 | La distribución "natural" |
+| `T = 2.0` | `[1.5, 0.5, 0.0]` | **0.63**, 0.23, 0.14 | Mucha más variedad y riesgo |
 
-- **Temperatura baja** (cerca de 0): las diferencias se agrandan y el modelo elige casi siempre lo más probable. Respuestas estables y
-  repetibles: lo adecuado para **extraer datos, clasificar o generar JSON**.
-- **Temperatura alta**: las diferencias se reducen y aparecen opciones menos probables. Más variedad y "creatividad", pero también más
-  riesgo de errores.
-- La temperatura debe ser **positiva**: dividir entre 0 no está definido (y una temperatura negativa invertiría las preferencias).
+- **Temperatura baja** (cerca de 0): respuestas estables y repetibles — lo adecuado para **extraer datos, clasificar o generar JSON**.
+- **Temperatura alta**: más variedad y "creatividad", pero también más riesgo de errores.
+- La temperatura debe ser **positiva**: dividir entre 0 no está definido (y una temperatura negativa invertiría las preferencias, eligiendo
+  las peores palabras).
 
-Junto a la temperatura existen **top-k** (elegir solo entre los k tokens más probables) y **top-p** (elegir entre los tokens más probables
-cuya probabilidad acumulada llega a p).
+Junto a la temperatura existen **top-k** (elegir solo entre los `k` tokens más probables) y **top-p** (elegir entre los tokens más
+probables cuya probabilidad acumulada llega a `p`).
 
-**Importante para tu código:** en los modelos más recientes de Claude, la API **ya no acepta** `temperature`, `top_p` ni `top_k` (enviarlos
-da un error). El muestreo lo gestiona el proveedor y tú controlas el comportamiento con las instrucciones, con **salidas estructuradas**
-(cuando necesitas JSON fiable) y con el parámetro **`effort`**, que regula cuánto "piensa" el modelo. El concepto de temperatura sigue
-siendo esencial para entender cómo generan texto los LLM, aparece en entrevistas y en otras APIs y modelos abiertos, pero no lo pongas en
-una llamada a un modelo actual de Claude.
+**Importante para tu código:** algunos modelos modernos (especialmente modelos de razonamiento) ignoran o rechazan `temperature`, `top_p` o
+`top_k` en la API. El concepto de temperatura sigue siendo esencial para entender cómo generan texto los LLM, aparece en entrevistas y en
+la mayoría de APIs y modelos abiertos, pero comprueba siempre qué parámetros admite tu modelo.
 
 ### El truco de estabilidad numérica
 
-`e^z` crece muy rápido: `e^1000` es un número tan grande que el ordenador no puede representarlo (desbordamiento, *overflow*). La solución
-estándar es **restar el valor máximo** a todos los logits antes de aplicar la exponencial:
+`e^z` crece tan rápido que `e^1000` excede el número máximo de un `float` en Python (`OverflowError` o `inf`). La solución estándar es
+**restar el valor máximo** a todos los logits antes de aplicar `exp`.
+
+Compruébalo primero con números pequeños:
+- Con `[3, 1, 0]` obtuvimos `[0.844, 0.114, 0.042]`.
+- Si restamos el máximo (`3`), obtenemos `[0, -2, -3]`:
+  `e^0 = 1.00`, `e^-2 = 0.135`, `e^-3 = 0.050` → suma `1.185` → `1.00/1.185 = 0.844`, `0.135/1.185 = 0.114`, `0.050/1.185 = 0.042`.
+  **¡Exactamente las mismas probabilidades!**
+
+Y ahora con logits enormes:
 
 ```
-logits:          [1000, 999, 998]
-menos el máximo: [0, -1, -2]          → e^0 = 1, e^-1 = 0.37, e^-2 = 0.14   (números manejables)
+logits:          [1000, 999, 998]     → e^1000 explota (OverflowError)
+menos el máximo: [0, -1, -2]          → e^0 = 1, e^-1 = 0.37, e^-2 = 0.14   (números seguros)
 ```
 
-¿Por qué no cambia el resultado? Porque restar la misma constante `c` a todos multiplica numerador y denominador por el mismo factor
+¿Por qué nunca cambia el resultado? Porque restar la misma constante `c` a todos multiplica numerador y denominador por el mismo factor
 `e^(-c)`, que se cancela:
 
 ```
@@ -200,59 +216,76 @@ iguales.
 
 ## 5. Atención: cómo el modelo relaciona las palabras
 
-El significado de una palabra depende de las demás. En *"el banco donde me senté estaba frío"*, "banco" es un asiento; en *"el banco me
-cobró una comisión"*, es una entidad financiera. Un buen modelo necesita que cada token **"mire" a los demás** para ajustar su
-significado. Ese mecanismo se llama **atención**, y es el corazón de la arquitectura **transformer** (publicada en 2017), sobre la que se
-construyen todos los LLM actuales.
+El significado de una palabra depende de las demás. En *"el banco donde me senté estaba frío"*, **"banco"** es un asiento; en *"el banco
+me cobró una comisión"*, es una entidad financiera. Un buen modelo necesita que cada token **"mire" a los demás** para actualizar su
+significado según el contexto. Ese mecanismo se llama **atención**, y es el corazón de la arquitectura **transformer** (publicada en 2017),
+sobre la que se construyen todos los LLM actuales.
 
 ### Las tres piezas: consulta, clave y valor
 
 Para cada token, el modelo calcula tres vectores:
 
-- **Consulta (Q, *query*)**: "¿qué estoy buscando?".
-- **Clave (K, *key*)**: "¿qué ofrezco yo?".
-- **Valor (V, *value*)**: "¿qué información aporto si me eligen?".
+- **Consulta (Q, *query*)**: "¿qué pistas estoy buscando?".
+- **Clave (K, *key*)**: "¿qué tipo de información ofrezco yo?".
+- **Valor (V, *value*)**: "¿qué significado concreto aporto si me prestan atención?".
 
-Una analogía: en una biblioteca, la consulta es lo que buscas, la clave es la etiqueta de cada libro y el valor es su contenido. Comparas
-tu búsqueda con todas las etiquetas y te llevas un poco del contenido de cada libro, más de los que mejor encajan.
+Una analogía: en una biblioteca, la consulta es lo que buscas, la clave es la etiqueta del lomo de cada libro y el valor es su contenido.
+Comparas tu búsqueda con todas las etiquetas y te llevas una mezcla del contenido de los libros, tomando mucho más de los que mejor
+encajan.
 
 ### El cálculo, paso a paso
 
-Para un token (su consulta) frente a todos los tokens (sus claves y valores):
+Para un token (su consulta `Q`) frente a todos los tokens de la frase (sus claves `K_i` y valores `V_i`):
 
-1. **Puntuación** de cada clave: el **producto escalar** de la consulta con la clave, dividido entre la raíz cuadrada de la dimensión `d`
-   (la longitud de los vectores):
+1. **Puntuación de compatibilidad:** el **producto punto** entre la consulta y cada clave, dividido entre `√d` (la raíz cuadrada de la
+   dimensión del vector):
 
    ```
    puntuación_i = (Q · K_i) / √d
    ```
 
-   El **producto escalar** de dos vectores multiplica sus elementos uno a uno y suma: `[1, 2] · [3, 4] = 1×3 + 2×4 = 11`. Es grande
-   cuando los vectores "apuntan en la misma dirección" (se parecen). Dividir entre `√d` evita que las puntuaciones crezcan demasiado con
-   vectores largos, lo que haría al softmax demasiado extremo.
+   **¿Por qué dividir entre `√d`?** Imagina dos vectores de dimensión `d = 2` llenos de unos: su producto punto es `2`. Ahora imagina lo
+   mismo con `d = 100`: su producto punto salta a `100`, y `e^100` en el softmax volvería el peso del ganador `1.0000` y todos los demás
+   `0.0000` (el modelo dejaría de mirar el resto y de aprender). Dividir entre `√d` mantiene las puntuaciones en una escala saludable sin
+   importar lo largos que sean los vectores.
 
-2. **Pesos**: se aplica softmax a las puntuaciones, para que sean positivas y sumen 1.
+2. **Pesos de atención:** se aplica **softmax** a las puntuaciones para convertirlas en porcentajes que suman 1 (100%).
 
-3. **Salida**: la **suma ponderada de los valores**: cada valor multiplicado por su peso, y todo sumado (elemento a elemento).
+3. **Salida:** una **mezcla ponderada de los valores** — cada valor `V_i` multiplicado por su porcentaje de atención, y sumado elemento a
+   elemento.
 
-### Un ejemplo con números
+### Un ejemplo completo con palabras reales
 
-Dimensión `d = 2`, así que `√d ≈ 1.414`.
+Supongamos que nuestros vectores tienen solo **2 dimensiones** (`d = 2`, así que `√2 ≈ 1.414`) con un significado fácil de imaginar:
+`[asiento/mueble, dinero/finanzas]`.
+
+Estamos procesando la palabra **`"banco"`** en una frase corta donde las otras dos palabras clave son **`"senté"`** y **`"comisión"`** (o
+otra palabra neutra). Mira qué pasa cuando `"banco"` pregunta qué contexto tiene alrededor:
 
 ```
-Consulta:  Q  = [1, 0]
-Claves:    K1 = [1, 0]     K2 = [0, 1]
-Valores:   V1 = [10, 0]    V2 = [0, 10]
+Consulta de "banco":     Q  = [1, 0]        (busca pistas relacionadas con mueble/asiento)
+Clave de "senté":        K1 = [1, 0]        (ofrece pista de mueble/asiento)
+Clave de "frío":         K2 = [0, 1]        (ofrece pista de otra dimensión: temperatura/sensación)
+
+Valor de "senté":        V1 = [10, 0]       (significado: "es un mueble donde sentarse")
+Valor de "frío":         V2 = [0, 10]       (significado: "es algo frío al tacto")
 ```
 
-1. Puntuaciones:
-   - `Q · K1 = 1×1 + 0×0 = 1` → `1 / 1.414 = 0.707`
-   - `Q · K2 = 1×0 + 0×1 = 0` → `0 / 1.414 = 0`
-2. Softmax de `[0.707, 0]`: `e^0.707 = 2.03`, `e^0 = 1`, suma 3.03 → pesos **`[0.67, 0.33]`**.
-3. Salida: `0.67 × [10, 0] + 0.33 × [0, 10]` = `[6.7, 0] + [0, 3.3]` = **`[6.7, 3.3]`**.
+Sigamos los tres pasos con calculadora en mano:
 
-La consulta se parecía más a la primera clave, así que la salida toma más información del primer valor. Eso es todo: **atención es una
-media ponderada, donde los pesos dicen cuánto se parece lo que busco a lo que ofrece cada uno**.
+1. **Puntuaciones `(Q · K_i) / √2`:**
+   - Frente a `"senté"`: `Q · K1 = 1·1 + 0·0 = 1` → `1 / 1.414 = 0.707`
+   - Frente a `"frío"`: `Q · K2 = 1·0 + 0·1 = 0` → `0 / 1.414 = 0.000`
+2. **Pesos con softmax sobre `[0.707, 0]`:**
+   - `e^0.707 = 2.03`, `e^0 = 1.00`, suma = `3.03`.
+   - Peso para `"senté"`: `2.03 / 3.03 = 0.67` (**67%**).
+   - Peso para `"frío"`: `1.00 / 3.03 = 0.33` (**33%**).
+3. **Salida (mezcla de significados):**
+   - `0.67 × [10, 0] + 0.33 × [0, 10]` = `[6.7, 0] + [0, 3.3]` = **`[6.7, 3.3]`**.
+
+**Qué ocurrió intuitivamente:** el nuevo vector de `"banco"` ahora mezcla un **67%** de la información de `"senté"` y un **33%** de
+`"frío"`: ya no es un `"banco"` ambiguo, sino un *"asiento frío"*. Eso es toda la atención: **una media ponderada donde los pesos los
+decide el parecido entre lo que busca una palabra y lo que ofrece cada una de las demás**.
 
 ### A escala
 
