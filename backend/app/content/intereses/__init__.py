@@ -32,8 +32,8 @@ _AREA_BY_SLUG = {a["slug"]: a for a in AREAS}
 
 
 # Áreas visibles en /intereses. Las demás siguen definidas (y su progreso guardado), solo ocultas.
-# Para reactivarlas: variable de entorno ACTIVE_INTERESTS, p. ej. "machine-learning,ventas-b2b,arquitecto-agentes,analisis-datos,marketing,edicion-ia".
-ACTIVE_INTERESTS = [s.strip() for s in os.getenv("ACTIVE_INTERESTS", "arquitecto-agentes,machine-learning,edicion-ia").split(",") if s.strip()]
+# Para reactivarlas: variable de entorno ACTIVE_INTERESTS, p. ej. "prueba-gtalent,machine-learning,ventas-b2b,arquitecto-agentes,analisis-datos,marketing,edicion-ia".
+ACTIVE_INTERESTS = [s.strip() for s in os.getenv("ACTIVE_INTERESTS", "prueba-gtalent,arquitecto-agentes,machine-learning,edicion-ia").split(",") if s.strip()]
 
 
 def visible_areas():
