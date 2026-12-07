@@ -7,6 +7,8 @@ SK_ETL = "G-Talent: limpieza de datos (ETL)"
 SK_API_EXT = "G-Talent: extracción desde APIs"
 SK_FASTAPI = "G-Talent: FastAPI y Pydantic"
 SK_COMBO = "G-Talent: FastAPI + datos"
+SK_FA_ARQ = "G-Talent: FastAPI arquitectura y BD"
+SK_FA_PROD = "G-Talent: FastAPI auth y producción"
 SK_SIM = "G-Talent: simulacro y entrega"
 
 _CAPITULO = ""
@@ -850,6 +852,273 @@ assert resumen_por_curso([]) == {}
                     "Crea `POST /limpiar-csv` que acepte `file: UploadFile = File(...)` y valide que termine en `.csv`",
                     "Llama a tu función de `cleaner.py`, captura `ValueError` y conviértelo en `HTTPException(status_code=400, detail=str(e))`",
                     "Prueba subir un CSV sucio desde `http://127.0.0.1:8000/docs` y verifica el JSON con datos limpios y resumen",
+                ],
+            ),
+        ],
+    },
+    # ------------------------------------------------------------------------------------------
+    # TEMA 5B: FASTAPI ARQUITECTURA, CRUD COMPLETO, APIROUTER, DEPENDS Y BD
+    # ------------------------------------------------------------------------------------------
+    {
+        "slug": "gt-fastapi-arquitectura",
+        "title": "FastAPI profesional: CRUD completo, APIRouter, Depends y Base de Datos",
+        "summary": "Da el salto de un archivo a una API modular: PUT/PATCH/DELETE, response_model seguro, APIRouter, inyección de dependencias (Depends) y SQLAlchemy.",
+        "hours": 4,
+        "theory": _CAPITULO,
+        "exercises": [
+            py(
+                "gt-arq-patch-delete",
+                "Implementar PATCH (actualización parcial) y DELETE",
+                SK_FA_ARQ,
+                "En un CRUD completo, `PATCH` actualiza solo los campos enviados (sin borrar el resto) y `DELETE` elimina el recurso.\n\n"
+                "Implementa dos funciones sobre un diccionario `db = {id: {'id': id, 'titulo': str, 'precio': float}}`:\n"
+                "- `actualizar_parcial(db, curso_id, cambios)`: si `curso_id` no existe, devuelve `(404, {'detail': 'no encontrado'})`. "
+                "Si existe, actualiza solo las claves presentes en `cambios` que pertenezcan a `{'titulo', 'precio'}` y cuyo valor no sea `None`, "
+                "y devuelve `(200, db[curso_id])`.\n"
+                "- `eliminar_curso(db, curso_id)`: si no existe, devuelve `(404, {'detail': 'no encontrado'})`; "
+                "si existe, lo elimina de `db` y devuelve `(204, None)`.",
+                """
+def actualizar_parcial(db, curso_id, cambios):
+    # tu código aquí
+    pass
+
+def eliminar_curso(db, curso_id):
+    # tu código aquí
+    pass
+""",
+                """
+def actualizar_parcial(db, curso_id, cambios):
+    if curso_id not in db:
+        return 404, {"detail": "no encontrado"}
+    for campo in ("titulo", "precio"):
+        if campo in cambios and cambios[campo] is not None:
+            db[curso_id][campo] = cambios[campo]
+    return 200, db[curso_id]
+
+def eliminar_curso(db, curso_id):
+    if curso_id not in db:
+        return 404, {"detail": "no encontrado"}
+    del db[curso_id]
+    return 204, None
+""",
+                """
+db = {1: {"id": 1, "titulo": "Python", "precio": 50.0}}
+status, data = actualizar_parcial(db, 1, {"precio": 39.9, "id": 999, "titulo": None})
+assert status == 200
+assert data == {"id": 1, "titulo": "Python", "precio": 39.9}, f"Obtuve {data}"
+assert actualizar_parcial(db, 99, {"precio": 10}) == (404, {"detail": "no encontrado"})
+assert eliminar_curso(db, 1) == (204, None)
+assert 1 not in db
+assert eliminar_curso(db, 1) == (404, {"detail": "no encontrado"})
+""",
+                hint="Ignora claves fuera de `('titulo', 'precio')` y valores `None` (igual que `payload.model_dump(exclude_unset=True)` en Pydantic).",
+            ),
+            py(
+                "gt-arq-response-model",
+                "Filtrar campos sensibles como lo hace response_model",
+                SK_FA_ARQ,
+                "En FastAPI, `response_model=UsuarioOut` garantiza que nunca devuelvas por accidente columnas internas como `password_hash` o `token_secreto`.\n\n"
+                "Escribe `serializar_salida(registro, campos_publicos)` que reciba un diccionario `registro` y una lista/tupla `campos_publicos`, "
+                "y devuelva un nuevo diccionario conteniendo **solo** las claves que estén en `campos_publicos` y existan en `registro`.",
+                """
+def serializar_salida(registro, campos_publicos):
+    # tu código aquí
+    pass
+""",
+                """
+def serializar_salida(registro, campos_publicos):
+    return {k: registro[k] for k in campos_publicos if k in registro}
+""",
+                """
+usuario_db = {"id": 7, "email": "ana@gt.com", "password_hash": "secret123", "activo": True}
+pub = serializar_salida(usuario_db, ("id", "email", "activo"))
+assert pub == {"id": 7, "email": "ana@gt.com", "activo": True}
+assert "password_hash" not in pub
+assert serializar_salida(usuario_db, ("id", "inexistente")) == {"id": 7}
+""",
+                hint="Usa una comprensión de diccionario: `{k: registro[k] for k in campos_publicos if k in registro}`.",
+            ),
+            parsons(
+                "gt-arq-parsons1",
+                "Ordena el generador get_db() para inyección de dependencias con Depends",
+                SK_FA_ARQ,
+                "Ordena estas líneas para construir el patrón estándar de FastAPI que abre una sesión de base de datos, la entrega al endpoint y garantiza cerrarla al terminar:",
+                [
+                    "def get_db(crear_sesion):",
+                    "    db = crear_sesion()",
+                    "    try:",
+                    "        yield db",
+                    "    finally:",
+                    "        db.close()",
+                ],
+                "Con `try / yield / finally`, FastAPI inyecta `db` en el endpoint y siempre ejecuta `db.close()` al terminar la petición, incluso si ocurre un error.",
+                hint="Primero se crea la sesión, luego dentro de `try:` se entrega con `yield db`, y en `finally:` se cierra.",
+            ),
+            quiz(
+                "gt-arq-q1",
+                "¿Para qué sirve APIRouter en FastAPI?",
+                SK_FA_ARQ,
+                "Tu API creció y ya tiene endpoints de usuarios, cursos, inscripciones y pagos. ¿Cuál es la forma idiomática en FastAPI de organizarla?",
+                [
+                    "Dejar los 60 endpoints dentro de un solo archivo `main.py` de 2.000 líneas",
+                    "Separar cada recurso en un módulo dentro de `routers/` usando `APIRouter(prefix=..., tags=[...])` e incluirlos en `main.py` con `app.include_router(...)`",
+                    "Crear 4 servidores `uvicorn` distintos en 4 puertos diferentes",
+                    "Poner todos los endpoints dentro del archivo de Pydantic",
+                ],
+                1,
+                "`APIRouter` te permite modularizar por dominio (`/cursos`, `/usuarios`) y además agrupa automáticamente las rutas con `tags` en `/docs`.",
+            ),
+            quiz(
+                "gt-arq-q2",
+                "Diferencia entre modelo SQLAlchemy y esquema Pydantic",
+                SK_FA_ARQ,
+                "En una app FastAPI con base de datos, ¿por qué se suelen crear dos clases distintas (`Curso` en SQLAlchemy y `CursoCreate`/`CursoOut` en Pydantic)?",
+                [
+                    "Porque Python prohíbe usar la misma clase en dos archivos",
+                    "El modelo SQLAlchemy representa la tabla real en la base de datos, mientras que los esquemas Pydantic definen el contrato HTTP de entrada y salida (qué se acepta y qué se expone)",
+                    "Solo por estética; hacen exactamente lo mismo",
+                    "Porque Pydantic no soporta números decimales",
+                ],
+                1,
+                "Separar el modelo de BD del esquema de API evita exponer campos sensibles (`password_hash`) y permite validar entradas distintas a las columnas internas.",
+            ),
+            checklist(
+                "gt-arq-chk1",
+                "Modulariza tu API con APIRouter y SQLite",
+                SK_FA_ARQ,
+                "Da el salto a una estructura profesional en tu computadora:",
+                [
+                    "Crea `routers/cursos.py` con `router = APIRouter(prefix='/cursos', tags=['Cursos'])` y los 5 endpoints CRUD (`GET` lista, `GET` por ID, `POST`, `PATCH`, `DELETE`)",
+                    "Registra el router en `main.py` con `app.include_router(cursos.router)` y revisa `/docs`",
+                    "Define un `CursoOut(BaseModel)` y úsalo en `response_model=CursoOut`",
+                    "Crea `database.py` con SQLAlchemy + SQLite (`sqlite:///./app.db`) y la dependencia `get_db()` con `Depends(get_db)`",
+                ],
+            ),
+        ],
+    },
+    # ------------------------------------------------------------------------------------------
+    # TEMA 5C: FASTAPI EN PRODUCCIÓN (AUTH, CORS, ASYNC, BACKGROUNDTASKS)
+    # ------------------------------------------------------------------------------------------
+    {
+        "slug": "gt-fastapi-produccion",
+        "title": "FastAPI en producción: Auth (JWT / API Key), CORS, Async y BackgroundTasks",
+        "summary": "Protege endpoints con Bearer token o API Key, configura CORS, evita bloquear el event loop con async/httpx y delega tareas lentas en segundo plano.",
+        "hours": 4,
+        "theory": _CAPITULO,
+        "exercises": [
+            py(
+                "gt-prod-bearer-auth",
+                "Validar encabezado Authorization: Bearer <token>",
+                SK_FA_PROD,
+                "Cuando proteges un endpoint con JWT o token, el cliente envía el header `Authorization: Bearer <token>`.\n\n"
+                "Escribe `verificar_bearer(auth_header, tokens_validos)` donde `tokens_validos` es un diccionario `{token: {'user': str, 'rol': str}}`:\n"
+                "- Si `auth_header` es `None`, vacío o no empieza por `'Bearer '` (exacto), devuelve `(401, {'detail': 'token faltante o mal formado'})`.\n"
+                "- Extrae el token tras `'Bearer '` (quitando espacios extremos).\n"
+                "- Si el token no está en `tokens_validos`, devuelve `(401, {'detail': 'token invalido'})`.\n"
+                "- Si existe, devuelve `(200, tokens_validos[token])`.",
+                """
+def verificar_bearer(auth_header, tokens_validos):
+    # tu código aquí
+    pass
+""",
+                """
+def verificar_bearer(auth_header, tokens_validos):
+    if not auth_header or not auth_header.startswith("Bearer "):
+        return 401, {"detail": "token faltante o mal formado"}
+    token = auth_header[len("Bearer "):].strip()
+    if not token or token not in tokens_validos:
+        return 401, {"detail": "token invalido"}
+    return 200, tokens_validos[token]
+""",
+                """
+tokens = {"abc123": {"user": "ana", "rol": "admin"}}
+assert verificar_bearer("Bearer abc123", tokens) == (200, {"user": "ana", "rol": "admin"})
+assert verificar_bearer("Bearer malo", tokens) == (401, {"detail": "token invalido"})
+assert verificar_bearer("Basic abc123", tokens) == (401, {"detail": "token faltante o mal formado"})
+assert verificar_bearer(None, tokens) == (401, {"detail": "token faltante o mal formado"})
+""",
+                hint="Comprueba `auth_header.startswith('Bearer ')` y extrae el resto con `auth_header[7:].strip()`.",
+            ),
+            py(
+                "gt-prod-background-runner",
+                "Ejecutor seguro de tareas en segundo plano",
+                SK_FA_PROD,
+                "Las `BackgroundTasks` en FastAPI se ejecutan después de responder al cliente; si una tarea falla, debe quedar registrada sin detener las demás.\n\n"
+                "Escribe `ejecutar_tareas_fondo(tareas)` donde `tareas` es una lista de tuplas `(nombre, funcion)`:\n"
+                "- Ejecuta cada `funcion()` en orden dentro de `try / except Exception as exc:`.\n"
+                "- Construye y devuelve una lista de resultados: `{'tarea': nombre, 'ok': True, 'error': None}` si salió bien, "
+                "o `{'tarea': nombre, 'ok': False, 'error': str(exc)}` si lanzó una excepción.",
+                """
+def ejecutar_tareas_fondo(tareas):
+    # tu código aquí
+    pass
+""",
+                """
+def ejecutar_tareas_fondo(tareas):
+    resultados = []
+    for nombre, funcion in tareas:
+        try:
+            funcion()
+            resultados.append({"tarea": nombre, "ok": True, "error": None})
+        except Exception as exc:
+            resultados.append({"tarea": nombre, "ok": False, "error": str(exc)})
+    return resultados
+""",
+                """
+log = []
+def ok_fn():
+    log.append("enviado")
+def fail_fn():
+    raise RuntimeError("smtp caido")
+
+res = ejecutar_tareas_fondo([("correo", ok_fn), ("webhook", fail_fn), ("auditoria", ok_fn)])
+assert res == [
+    {"tarea": "correo", "ok": True, "error": None},
+    {"tarea": "webhook", "ok": False, "error": "smtp caido"},
+    {"tarea": "auditoria", "ok": True, "error": None},
+], f"Obtuve {res}"
+assert len(log) == 2
+""",
+                hint="Envuelve `funcion()` en `try / except Exception as exc:` dentro del bucle para que una falla no aborte las tareas siguientes.",
+            ),
+            quiz(
+                "gt-prod-q1",
+                "La trampa más común con `async def` en FastAPI",
+                SK_FA_PROD,
+                "Defines un endpoint como `async def consultar_externo():` y adentro llamas a `requests.get(url)` (que es síncrono y bloqueante). ¿Qué ocurre bajo concurrencia?",
+                [
+                    "FastAPI lo convierte mágicamente en asíncrono sin ningún problema",
+                    "Bloquea todo el *event loop* de Python mientras espera la respuesta, congelando otras peticiones simultáneas; debes usar `def` normal o `httpx.AsyncClient` con `await`",
+                    "Lanza un error de sintaxis al arrancar `uvicorn`",
+                    "Duplica automáticamente las respuestas",
+                ],
+                1,
+                "Regla de oro de FastAPI: usa `async def` solo si haces llamadas `await` reales (como `httpx.AsyncClient`); si usas librerías síncronas (`requests`, SQLAlchemy síncrono), usa `def` normal para que FastAPI las corra en su pool de hilos.",
+            ),
+            quiz(
+                "gt-prod-q2",
+                "¿Cuándo usar `401 Unauthorized` vs `403 Forbidden`?",
+                SK_FA_PROD,
+                "Un usuario ya inició sesión con un token JWT válido, pero intenta acceder a `DELETE /admin/usuarios/5` sin tener rol de administrador. ¿Qué código HTTP corresponde?",
+                [
+                    "`401 Unauthorized` (no sabemos quién eres)",
+                    "`403 Forbidden` (sabemos quién eres, pero no tienes permiso para esta acción)",
+                    "`404 Not Found`",
+                    "`200 OK` con mensaje de error en texto",
+                ],
+                1,
+                "`401` significa falta de autenticación o token inválido; `403` significa autenticado correctamente pero sin autorización/permisos.",
+            ),
+            checklist(
+                "gt-prod-chk1",
+                "Añade seguridad y CORS a tu API local",
+                SK_FA_PROD,
+                "Completa estas 4 mejoras de producción en tu proyecto FastAPI:",
+                [
+                    "Agrega `CORSMiddleware` en `main.py` permitiendo el origen de tu frontend (ej. `http://localhost:5173`)",
+                    "Crea una dependencia `verificar_api_key(x_api_key: str = Header(...))` y protege un endpoint `POST` con `Depends(verificar_api_key)`",
+                    "Agrega un endpoint que use `BackgroundTasks` para registrar un log o enviar un resumen tras devolver `202 Accepted`",
+                    "Mueve tus secretos (`API_KEY`, `DATABASE_URL`) a un archivo `.env` leído con `os.getenv` o `pydantic-settings`",
                 ],
             ),
         ],

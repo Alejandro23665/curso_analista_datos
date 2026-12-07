@@ -32,14 +32,17 @@ AREA = {
         },
         {
             "label": "B",
-            "title": "FastAPI desde cero y reto combinado",
+            "title": "FastAPI completo: de cero a producción y datos",
             "description": (
-                "Construye endpoints limpios con validación Pydantic y manejo de errores, y únelos "
-                "con tu lógica de limpieza para procesar archivos CSV o lotes JSON."
+                "Construye endpoints limpios con validación Pydantic y manejo de errores, domina CRUD completo, "
+                "APIRouter, Depends, base de datos con SQLAlchemy, autenticación (API Key/JWT), CORS, async y "
+                "BackgroundTasks, y únelo con limpieza de CSV/JSON."
             ),
             "topics": [
                 "gt-fastapi-base",
                 "gt-fastapi-datos",
+                "gt-fastapi-arquitectura",
+                "gt-fastapi-produccion",
             ],
         },
         {
