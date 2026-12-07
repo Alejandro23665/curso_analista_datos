@@ -90,6 +90,13 @@ function PythonExercise({ exercise, onSubmit }) {
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
   const [outcome, setOutcome] = useState(null);
+  const [testsTab, setTestsTab] = useState("examples");
+
+  useEffect(() => {
+    setCode(exercise.starter);
+    setOutcome(null);
+    setTestsTab("examples");
+  }, [exercise.id, exercise.starter]);
 
   async function execute(check) {
     setBusy(true);
@@ -103,9 +110,13 @@ function PythonExercise({ exercise, onSubmit }) {
       });
       const passed = Boolean(check && result.passed && !result.error);
       setOutcome({ check, ...result, passed });
-      if (check) await onSubmit({ passed });
+      if (check) {
+        setTestsTab("results");
+        await onSubmit({ passed });
+      }
     } catch (error) {
-      setOutcome({ check, passed: false, error: error.message, output: "" });
+      setOutcome({ check, passed: false, error: error.message, output: "", cases: [] });
+      if (check) setTestsTab("results");
     } finally {
       setBusy(false);
       setStatus("");
@@ -113,23 +124,114 @@ function PythonExercise({ exercise, onSubmit }) {
   }
 
   return (
-    <div className="stack">
-      <CodeEditor value={code} onChange={setCode} language="python" onRun={() => !busy && execute(false)} />
-      <div className="actions">
-        <button className="btn" disabled={busy} onClick={() => execute(false)}>
-          <Play size={15} aria-hidden="true" /> Ejecutar
-        </button>
-        <button className="btn primary" disabled={busy} onClick={() => execute(true)}>
-          <Check size={16} aria-hidden="true" /> Comprobar
-        </button>
-        {busy && <span className="muted small"><Loading inline text={status || "Ejecutando… (la primera vez descarga Python, puede tardar)"} /></span>}
-        <span className="muted small push">
-          <kbd>Ctrl</kbd> + <kbd>Enter</kbd> para ejecutar
-        </span>
+    <div className="py-split">
+      <div className="stack py-editor-col">
+        <CodeEditor value={code} onChange={setCode} language="python" onRun={() => !busy && execute(false)} />
+        <div className="actions">
+          <button className="btn" disabled={busy} onClick={() => execute(false)}>
+            <Play size={15} aria-hidden="true" /> Ejecutar
+          </button>
+          <button className="btn primary" disabled={busy} onClick={() => execute(true)}>
+            <Check size={16} aria-hidden="true" /> Comprobar
+          </button>
+          {busy && <span className="muted small"><Loading inline text={status || "Ejecutando… (la primera vez descarga Python, puede tardar)"} /></span>}
+          <span className="muted small push">
+            <kbd>Ctrl</kbd> + <kbd>Enter</kbd> para ejecutar
+          </span>
+        </div>
+        {outcome && <Console outcome={outcome} />}
+        <Helpers exercise={exercise} solution={exercise.solution} />
       </div>
-      {outcome && <Console outcome={outcome} />}
-      <Helpers exercise={exercise} solution={exercise.solution} />
+      <TestsPanel
+        tests={exercise.tests}
+        outcome={outcome}
+        tab={testsTab}
+        onTabChange={setTestsTab}
+      />
     </div>
+  );
+}
+
+function TestsPanel({ tests, outcome, tab, onTabChange }) {
+  const cases = (outcome && outcome.check && Array.isArray(outcome.cases)) ? outcome.cases : [];
+  const hasResults = Boolean(outcome && outcome.check);
+  const passedCount = cases.filter((c) => c.passed).length;
+  const totalCount = cases.length;
+
+  return (
+    <aside className="tests-panel" aria-label="Casos de prueba">
+      <div className="tests-head">
+        <h3>Pruebas</h3>
+        {hasResults && totalCount > 0 && (
+          <span className={"tag " + (passedCount === totalCount && !outcome.error ? "ok" : "bad")}>
+            {passedCount} / {totalCount} pasaron
+          </span>
+        )}
+      </div>
+      <div className="tests-tabs" role="tablist">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === "examples"}
+          className={"tests-tab" + (tab === "examples" ? " active" : "")}
+          onClick={() => onTabChange("examples")}
+        >
+          Ejemplos
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === "results"}
+          className={"tests-tab" + (tab === "results" ? " active" : "")}
+          onClick={() => onTabChange("results")}
+        >
+          Resultados{hasResults && totalCount > 0 ? ` (${passedCount}/${totalCount})` : ""}
+        </button>
+      </div>
+
+      {tab === "examples" ? (
+        <div className="tests-body">
+          <p className="muted small">Estas son las pruebas que se ejecutarán al pulsar <strong>Comprobar</strong>:</p>
+          <CodeBlock code={(tests || "").trim()} lang="python" />
+        </div>
+      ) : (
+        <div className="tests-body" aria-live="polite">
+          {!hasResults && (
+            <p className="muted small">Pulsa <strong>Comprobar</strong> para ver qué pruebas pasan y cuáles fallan.</p>
+          )}
+          {hasResults && outcome.error && (
+            <div className="test-case fail">
+              <div className="test-case-head">
+                <CircleX size={16} aria-hidden="true" />
+                <span>Error en tu código antes de correr las pruebas</span>
+              </div>
+              <pre className="test-detail">{outcome.error}</pre>
+            </div>
+          )}
+          {hasResults && !outcome.error && totalCount === 0 && (
+            outcome.passed
+              ? <Verdict ok>Todas las pruebas pasaron.</Verdict>
+              : <Verdict>{outcome.feedback || "Alguna prueba falló."}</Verdict>
+          )}
+          {cases.length > 0 && (
+            <ul className="test-case-list">
+              {cases.map((c, idx) => (
+                <li key={idx} className={"test-case " + (c.passed ? "pass" : "fail")}>
+                  <div className="test-case-head">
+                    {c.passed
+                      ? <CircleCheck size={16} aria-hidden="true" />
+                      : <CircleX size={16} aria-hidden="true" />}
+                    <span>Prueba {idx + 1} · {c.passed ? "Pasó" : "Falló"}</span>
+                  </div>
+                  <pre className="test-code">{c.code}</pre>
+                  {!c.passed && c.detail && <pre className="test-detail">{c.detail}</pre>}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+    </aside>
   );
 }
 
