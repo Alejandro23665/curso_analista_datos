@@ -407,7 +407,10 @@ td { font-variant-numeric: tabular-nums; }
 .helpers { display: flex; flex-direction: column; gap: var(--s3); }
 
 /* Panel estilo Codewars para ejercicios de Python */
-.py-split { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.95fr); gap: var(--s4); align-items: start; }
+.py-split { display: grid; grid-template-columns: 1fr; gap: var(--s4); align-items: start; }
+@media (min-width: 1560px) {
+  .py-split { grid-template-columns: minmax(0, 1.35fr) minmax(380px, 1fr); }
+}
 .py-editor-col { min-width: 0; }
 .tests-panel {
   min-width: 0; background: var(--paper-2); border: 1px solid var(--rule); border-radius: var(--radius);
@@ -418,13 +421,15 @@ td { font-variant-numeric: tabular-nums; }
 .tag.bad { background: var(--margin-wash); color: var(--bad); border-color: rgba(185, 28, 28, .25); }
 .tests-tabs { display: flex; gap: var(--s1); border-bottom: 1px solid var(--rule); }
 .tests-tab {
-  border: 0; background: none; padding: 6px 10px; font: 600 .84rem/1.2 var(--font-body);
+  border: 0; background: none; padding: 6px 12px; font: 600 .85rem/1.2 var(--font-body);
   color: var(--ink-soft); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px;
 }
 .tests-tab:hover { color: var(--ink); }
 .tests-tab.active { color: var(--blue-hover); border-bottom-color: var(--blue); }
-.tests-body { display: flex; flex-direction: column; gap: var(--s2); max-height: 460px; overflow-y: auto; }
-.tests-body pre { font-size: .8rem; }
+.tests-body { display: flex; flex-direction: column; gap: var(--s2); }
+.tests-panel .codeblock { margin: 0; }
+.tests-panel .codeblock pre { padding: var(--s3) var(--s4); overflow-x: auto; }
+.tests-panel .codeblock code { white-space: pre; overflow-wrap: normal; font-size: .84rem; line-height: 1.6; }
 .test-case-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s2); }
 .test-case {
   border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--s2) var(--s3);
@@ -432,20 +437,17 @@ td { font-variant-numeric: tabular-nums; }
 }
 .test-case.pass { border-left: 3px solid var(--ok); }
 .test-case.fail { border-left: 3px solid var(--bad); background: #fff9f9; }
-.test-case-head { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: .84rem; }
+.test-case-head { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: .85rem; }
 .test-case.pass .test-case-head { color: var(--ok); }
 .test-case.fail .test-case-head { color: var(--bad); }
 .test-code {
-  margin: 0; white-space: pre-wrap; word-break: break-word;
-  font-family: var(--font-mono); font-size: .78rem; color: var(--ink);
-  background: var(--paper-2); padding: 6px 8px; border-radius: 4px;
+  margin: 0; white-space: pre; overflow-x: auto;
+  font-family: var(--font-mono); font-size: .82rem; color: var(--ink);
+  background: var(--paper-2); padding: 8px 10px; border-radius: 4px;
 }
 .test-detail {
   margin: 0; white-space: pre-wrap; word-break: break-word;
-  font-family: var(--font-mono); font-size: .78rem; color: var(--bad);
-}
-@media (max-width: 1100px) {
-  .py-split { grid-template-columns: 1fr; }
+  font-family: var(--font-mono); font-size: .82rem; color: var(--bad);
 }
 
 .options { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s2); }
