@@ -11,9 +11,14 @@ Este capítulo enseña a diseñar prompts reproducibles, exigir **salidas estruc
 Un prompt robusto separa claramente **roles**, **reglas**, **datos de entrada** y **formato de salida**. Mezclar todo en un solo párrafo provoca ambigüedad y abre la puerta a *prompt injection* (que el texto del usuario se interprete como una orden tuya).
 
 ```text
-[SYSTEM]  Rol, objetivo exacto, reglas de negocio, qué hacer si falta información y esquema de salida.
-[FEW-SHOT] 2–4 ejemplos cortos (entrada → salida esperada), incluyendo un caso borde o rechazo.
-[USER]    Solo los datos del usuario, envueltos en delimitadores explícitos (<documento>...</documento>).
+[SYSTEM]
+Rol, objetivo exacto, reglas de negocio, qué hacer si falta información y esquema de salida.
+
+[FEW-SHOT]
+2–4 ejemplos cortos (entrada → salida esperada), incluyendo un caso borde o rechazo.
+
+[USER]
+Solo los datos del usuario, envueltos en delimitadores explícitos (<documento>...</documento>).
 ```
 
 Las cinco piezas que de verdad mueven la aguja:
@@ -43,20 +48,25 @@ Casi todos los prompts que fallan lo hacen por uno de estos cuatro motivos. Verl
 **1. Instrucción vaga.** El modelo no adivina lo que no dijiste.
 
 ```text
-ANTES:  Resume esto.
-DESPUÉS: Resume el documento en 3 viñetas de una frase. Cada viñeta cubre una decisión tomada.
-         No incluyas opiniones. Si el documento no tiene decisiones, responde "sin decisiones".
+ANTES:
+Resume esto.
+
+DESPUÉS:
+Resume el documento en 3 viñetas de una frase. Cada viñeta cubre una decisión tomada. No incluyas opiniones. Si el documento no tiene decisiones, responde "sin decisiones".
 ```
 
 **2. Ejemplo que sesga.** Un ejemplo mal elegido enseña el sesgo que querías evitar.
 
 ```text
-ANTES:  Clasifica como URGENTE o NORMAL.
-        Ejemplo: "el servidor se cayó" -> URGENTE
-DESPUÉS: Clasifica como URGENTE o NORMAL. Considera URGENTE solo si hay pérdida de datos,
-         caída de servicio o riesgo legal; lo demás es NORMAL.
-        Ejemplos: "el servidor se cayó" -> URGENTE
-                  "¿cómo cambio mi contraseña?" -> NORMAL
+ANTES:
+Clasifica como URGENTE o NORMAL.
+Ejemplo: "el servidor se cayó" -> URGENTE
+
+DESPUÉS:
+Clasifica como URGENTE o NORMAL. Considera URGENTE solo si hay pérdida de datos, caída de servicio o riesgo legal; lo demás es NORMAL.
+Ejemplos:
+- "el servidor se cayó" -> URGENTE
+- "¿cómo cambio mi contraseña?" -> NORMAL
 ```
 
 El primer ejemplo, solo, hace que todo lo relacionado con el servidor parezca urgente. El segundo define el criterio y lo ancla con un contraejemplo.
@@ -64,10 +74,11 @@ El primer ejemplo, solo, hace que todo lo relacionado con el servidor parezca ur
 **3. Pedir un formato que el modelo no puede cumplir.** Si pides algo contradictorio o imposible, el modelo improvisa.
 
 ```text
-ANTES:  Devuelve un JSON con todos los datos y un párrafo de explicación dentro del mismo JSON,
-        sin usar texto fuera del JSON.
-DESPUÉS: Devuelve SOLO este objeto JSON: {"campos": {...}, "motivo": "..."}. El campo "motivo"
-         es texto libre de una frase. No escribas nada fuera del objeto.
+ANTES:
+Devuelve un JSON con todos los datos y un párrafo de explicación dentro del mismo JSON, sin usar texto fuera del JSON.
+
+DESPUÉS:
+Devuelve SOLO este objeto JSON: {"campos": {...}, "motivo": "..."}. El campo "motivo" es texto libre de una frase. No escribas nada fuera del objeto.
 ```
 
 **4. Mezclar varias tareas en un prompt.** Extraer, clasificar y redactar a la vez aumenta los fallos y hace imposible saber cuál falló. Sepáralas en llamadas encadenadas: primero extrae a JSON, luego clasifica sobre ese JSON, luego redacta. Cada paso se puede validar por separado.
@@ -91,8 +102,12 @@ from pydantic import BaseModel, Field, model_validator
 
 
 class ExtraccionFactura(BaseModel):
-    proveedor: str = Field(description="Nombre legal del emisor, tal como aparece en el documento")
-    moneda: Literal["USD", "EUR", "VES"] = Field(description="Código ISO de la moneda")
+    proveedor: str = Field(
+        description="Nombre legal del emisor, tal como aparece en el documento",
+    )
+    moneda: Literal["USD", "EUR", "VES"] = Field(
+        description="Código ISO de la moneda",
+    )
     subtotal: float = Field(ge=0)
     impuesto: float = Field(ge=0)
     total: float = Field(ge=0)
@@ -154,11 +169,14 @@ mensajes = [instrucción]
 repetir hasta max_intentos:
     texto = modelo(mensajes)
     intentar:
-        dato = parsear(texto)          # lanza error si el formato es inválido
-        validar_reglas_de_negocio(dato) # lanza error si incumple una regla
+        dato = parsear(texto)            # error si el formato es inválido
+        validar_reglas_de_negocio(dato)  # error si incumple una regla
         devolver dato
     si falla:
-        mensajes += [respuesta_fallida, "Tu salida fue inválida: <error>. Corrige y responde de nuevo."]
+        mensajes += [
+            respuesta_fallida,
+            "Tu salida fue inválida: <error>. Corrige y responde de nuevo.",
+        ]
 devolver error controlado
 ```
 
@@ -220,9 +238,9 @@ Entrada del usuario
    │
    ▼
 [Clasificador rápido / reglas / modelo pequeño]
-   ├── Tarea simple (FAQ, extracción directa, routing) ──▶ Modelo rápido y barato
-   ├── Tarea media (RAG estándar, redacción, resumen)  ──▶ Modelo intermedio
-   └── Tarea compleja (razonamiento, código difícil)   ──▶ Modelo frontera / razonamiento
+   ├── Simple (FAQ, extracción, routing) ──▶ Modelo rápido y barato
+   ├── Media (RAG, redacción, resumen)   ──▶ Modelo intermedio
+   └── Compleja (razonamiento, código)   ──▶ Modelo frontera / razonamiento
 ```
 
 Dos reglas prácticas:
